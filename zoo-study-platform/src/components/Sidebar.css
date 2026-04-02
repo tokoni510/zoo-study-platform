@@ -1,0 +1,125 @@
+.sidebar {
+  width: 250px;
+  background: white;
+  border-right: 1px solid #e0e0e0;
+  height: calc(100vh - 80px);
+  position: fixed;
+  left: 0;
+  top: 80px;
+  overflow-y: auto;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+  z-index: 50; /* Changed from 100 to 50, so it's below the nav (which is 200) */
+}
+.sidebar-header {
+  padding: 25px 20px 15px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.sidebar-header h3 {
+  margin: 0;
+  color: #333;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.sidebar-nav {
+  padding: 15px 0;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  padding: 15px 20px;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  gap: 15px;
+}
+
+.sidebar-item:hover:not(.disabled) {
+  background: #f8f9fa;
+  padding-left: 25px;
+}
+
+.sidebar-item.active {
+  background: linear-gradient(
+    90deg,
+    rgba(102, 126, 234, 0.1) 0%,
+    rgba(118, 75, 162, 0.05) 100%
+  );
+  border-left: 4px solid #667eea;
+  padding-left: 16px;
+}
+
+.sidebar-item.disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.sidebar-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.sidebar-label {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #333;
+  flex: 1;
+}
+
+.coming-soon-tag {
+  background: #ffc107;
+  color: #856404;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 70px;
+  }
+
+  .sidebar-header {
+    padding: 20px 10px 10px;
+  }
+
+  .sidebar-header h3 {
+    font-size: 0.7rem;
+    text-align: center;
+  }
+
+  .sidebar-item {
+    flex-direction: column;
+    padding: 15px 10px;
+    text-align: center;
+    gap: 5px;
+  }
+
+  .sidebar-item:hover:not(.disabled) {
+    padding-left: 10px;
+  }
+
+  .sidebar-item.active {
+    padding-left: 6px;
+  }
+
+  .sidebar-label {
+    font-size: 0.75rem;
+  }
+
+  .sidebar-icon {
+    font-size: 1.3rem;
+  }
+
+  .coming-soon-tag {
+    font-size: 0.6rem;
+    padding: 2px 6px;
+  }
+}
