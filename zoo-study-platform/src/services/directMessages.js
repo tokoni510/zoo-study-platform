@@ -6,7 +6,6 @@ import {
   orderBy,
   onSnapshot,
   serverTimestamp,
-  getDocs,
   limit
 } from 'firebase/firestore';
 import { db } from '../firebase';
@@ -35,91 +34,100 @@ export const sendDirectMessage = async (senderId, recipientId, text) => {
 
 // Subscribe to direct messages between two users
 export const subscribeToDirectMessages = (userId1, userId2, callback) => {
-  const q = query(
+  const q1 = query(
     collection(db, 'directMessages'),
-    where('senderId', 'in', [userId1, userId2]),
-    where('recipientId', 'in', [userId1, userId2])
+    where('senderId', '==', userId1),
+    where('recipientId', '==', userId2)
   );
 
-  return onSnapshot(q, (querySnapshot) => {
-    const messages = [];
-    querySnapshot.forEach((doc) => {
-      const data = doc.data();
-      // Filter to only messages between these two users
-      if ((data.senderId === userId1 && data.recipientId === userId2) ||
-          (data.senderId === userId2 && data.recipientId === userId1)) {
-        messages.push({
-          id: doc.id,
-          ...data
-        });
-      }
-    });
+  const q2 = query(
+    collection(db, 'directMessages'),
+    where('senderId', '==', userId2),
+    where('recipientId', '==', userId1)
+  );
 
-    // Sort by timestamp
+  let snapshot1 = [];
+  let snapshot2 = [];
+
+  const updateMessages = () => {
+    const messages = [...snapshot1, ...snapshot2];
     messages.sort((a, b) => {
       const aTime = a.timestamp?.toMillis?.() ?? 0;
       const bTime = b.timestamp?.toMillis?.() ?? 0;
       return aTime - bTime;
     });
-
     callback(messages);
+  };
+
+  const unsubscribe1 = onSnapshot(q1, (querySnapshot) => {
+    snapshot1 = [];
+    querySnapshot.forEach((doc) => {
+      snapshot1.push({ id: doc.id, ...doc.data() });
+    });
+    updateMessages();
   }, (error) => {
     console.error('Error subscribing to direct messages:', error);
     callback([]);
   });
+
+  const unsubscribe2 = onSnapshot(q2, (querySnapshot) => {
+    snapshot2 = [];
+    querySnapshot.forEach((doc) => {
+      snapshot2.push({ id: doc.id, ...doc.data() });
+    });
+    updateMessages();
+  }, (error) => {
+    console.error('Error subscribing to direct messages:', error);
+    callback([]);
+  });
+
+  return () => {
+    unsubscribe1();
+    unsubscribe2();
+  };
 };
 
 // Get conversations list (most recent message with each friend)
 export const subscribeToConversations = (userId, callback) => {
-  const q = query(
+  const outgoingQuery = query(
     collection(db, 'directMessages'),
     where('senderId', '==', userId),
     orderBy('timestamp', 'desc'),
     limit(100)
   );
 
-  return onSnapshot(q, async (querySnapshot) => {
+  const incomingQuery = query(
+    collection(db, 'directMessages'),
+    where('recipientId', '==', userId),
+    orderBy('timestamp', 'desc'),
+    limit(100)
+  );
+
+  let outgoingMessages = [];
+  let incomingMessages = [];
+
+  const updateConversations = () => {
     const conversations = new Map();
 
-    querySnapshot.forEach((doc) => {
-      const data = doc.data();
-      const otherUserId = data.recipientId;
-      
-      if (!conversations.has(otherUserId)) {
+    const addOrUpdate = (message, otherUserId) => {
+      const existing = conversations.get(otherUserId);
+      const messageTime = message.timestamp?.toMillis?.() ?? 0;
+      const existingTime = existing?.timestamp?.toMillis?.() ?? 0;
+
+      if (!existing || messageTime > existingTime) {
         conversations.set(otherUserId, {
-          lastMessage: data,
-          timestamp: data.timestamp
+          lastMessage: message,
+          timestamp: message.timestamp
         });
       }
+    };
+
+    outgoingMessages.forEach((message) => {
+      addOrUpdate(message, message.recipientId);
     });
 
-    // Get incoming messages as well
-    const incomingQ = query(
-      collection(db, 'directMessages'),
-      where('recipientId', '==', userId),
-      orderBy('timestamp', 'desc'),
-      limit(100)
-    );
-
-    const incomingSnapshot = await getDocs(incomingQ);
-    incomingSnapshot.forEach((doc) => {
-      const data = doc.data();
-      const otherUserId = data.senderId;
-      
-      if (!conversations.has(otherUserId)) {
-        conversations.set(otherUserId, {
-          lastMessage: data,
-          timestamp: data.timestamp
-        });
-      } else {
-        // Update if this message is newer
-        if (data.timestamp?.toMillis?.() > conversations.get(otherUserId).timestamp?.toMillis?.()) {
-          conversations.set(otherUserId, {
-            lastMessage: data,
-            timestamp: data.timestamp
-          });
-        }
-      }
+    incomingMessages.forEach((message) => {
+      addOrUpdate(message, message.senderId);
     });
 
     const result = Array.from(conversations.entries()).map(([userId, conv]) => ({
@@ -135,5 +143,40 @@ export const subscribeToConversations = (userId, callback) => {
     });
 
     callback(result);
-  });
+  };
+
+  const unsubscribeOutgoing = onSnapshot(
+    outgoingQuery,
+    (querySnapshot) => {
+      outgoingMessages = [];
+      querySnapshot.forEach((doc) => {
+        outgoingMessages.push({ id: doc.id, ...doc.data() });
+      });
+      updateConversations();
+    },
+    (error) => {
+      console.error('Error subscribing to outgoing conversations:', error);
+      callback([]);
+    }
+  );
+
+  const unsubscribeIncoming = onSnapshot(
+    incomingQuery,
+    (querySnapshot) => {
+      incomingMessages = [];
+      querySnapshot.forEach((doc) => {
+        incomingMessages.push({ id: doc.id, ...doc.data() });
+      });
+      updateConversations();
+    },
+    (error) => {
+      console.error('Error subscribing to incoming conversations:', error);
+      callback([]);
+    }
+  );
+
+  return () => {
+    unsubscribeOutgoing();
+    unsubscribeIncoming();
+  };
 };

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { auth } from '../firebase';
+import { onAuthStateChanged } from 'firebase/auth';
 import {
   sendDirectMessage,
   subscribeToDirectMessages
@@ -12,8 +13,15 @@ function DirectMessageChat({ friendId, friendName, onClose }) {
   const [newMessage, setNewMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [friendData, setFriendData] = useState(null);
+  const [user, setUser] = useState(auth.currentUser);
   const messagesEndRef = useRef(null);
-  const user = auth.currentUser;
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      setUser(firebaseUser);
+    });
+    return unsubscribe;
+  }, []);
 
   // Load friend data
   useEffect(() => {

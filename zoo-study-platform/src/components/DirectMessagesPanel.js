@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { auth } from '../firebase';
+import { onAuthStateChanged } from 'firebase/auth';
 import { subscribeToConversations } from '../services/directMessages';
 import { getUserProfile } from '../services/users';
 import { subscribeToFriends } from '../services/friends';
@@ -12,7 +13,15 @@ function DirectMessagesPanel() {
   const [userDetails, setUserDetails] = useState({});
   const [friends, setFriends] = useState([]);
   const [loading, setLoading] = useState(true);
-  const user = auth.currentUser;
+  const [user, setUser] = useState(auth.currentUser);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      setUser(firebaseUser);
+    });
+    return unsubscribe;
+  }, []);
+
 
   // Subscribe to conversations
   useEffect(() => {
@@ -43,8 +52,19 @@ function DirectMessagesPanel() {
   useEffect(() => {
     if (!user) return;
 
-    const unsubscribe = subscribeToFriends(user.uid, (friendsList) => {
+    const unsubscribe = subscribeToFriends(user.uid, async (friendsList) => {
       setFriends(friendsList);
+      const details = {};
+      for (const friend of friendsList) {
+        const result = await getUserProfile(friend.friendId);
+        if (result.success) {
+          details[friend.friendId] = result.user;
+        }
+      }
+      setUserDetails((currentDetails) => ({
+        ...currentDetails,
+        ...details,
+      }));
     });
 
     return () => unsubscribe();
@@ -65,6 +85,19 @@ function DirectMessagesPanel() {
     );
   }
 
+  if (user === null) {
+    return (
+      <div className="direct-messages-panel">
+        <div className="messages-panel-header">
+          <h3>Direct Messages</h3>
+        </div>
+        <div className="messages-section">
+          <p className="loading-text">Please sign in to use direct messages.</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="direct-messages-panel">
       <div className="messages-panel-header">
@@ -72,61 +105,68 @@ function DirectMessagesPanel() {
       </div>
 
       <div className="messages-section">
-        {loading ? (
-          <p className="loading-text">Loading conversations...</p>
-        ) : conversations.length === 0 ? (
-          <div className="empty-conversations">
-            <p>💬 No conversations yet</p>
-            {friends.length > 0 && (
-              <div className="recent-friends">
-                <p className="section-label">Send a message to a friend:</p>
-                {friends.map((friend) => {
-                  const friendData = userDetails[friend.friendId];
-                  return (
-                    <button
-                      key={friend.id}
-                      className="friend-quick-btn"
-                      onClick={() => handleStartConversation(friend.friendId)}
-                    >
-                      <div className="quick-avatar">
-                        {friendData?.displayName?.charAt(0).toUpperCase() || 'U'}
-                      </div>
-                      <span>{friendData?.displayName || 'Unknown'}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="conversations-list">
-            {conversations.map((conv) => {
-              const friendData = userDetails[conv.userId];
-              const isFromCurrentUser = conv.lastMessage.senderId === user?.uid;
-              return (
-                <button
-                  key={conv.userId}
-                  className="conversation-item"
-                  onClick={() => handleStartConversation(conv.userId)}
-                >
-                  <div className="conv-avatar">
-                    {friendData?.displayName?.charAt(0).toUpperCase() || 'U'}
-                  </div>
-                  <div className="conv-info">
-                    <p className="conv-name">{friendData?.displayName || 'Unknown'}</p>
-                    <p className="conv-preview">
-                      {isFromCurrentUser ? 'You: ' : ''}{conv.lastMessage.text.substring(0, 40)}
-                      {conv.lastMessage.text.length > 40 ? '...' : ''}
-                    </p>
-                  </div>
-                  <span className="conv-time">
-                    {formatTime(conv.lastMessage.timestamp)}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <div className="friends-shortcut-section">
+          <p className="section-label">Chat with a friend</p>
+          {friends.length === 0 ? (
+            <p className="empty-state">No friends yet. Add someone first.</p>
+          ) : (
+            <div className="friends-quick-list">
+              {friends.map((friend) => {
+                const friendData = userDetails[friend.friendId];
+                return (
+                  <button
+                    key={friend.id}
+                    className="friend-quick-btn"
+                    onClick={() => handleStartConversation(friend.friendId)}
+                  >
+                    <div className="quick-avatar">
+                      {friendData?.displayName?.charAt(0).toUpperCase() || 'U'}
+                    </div>
+                    <span>{friendData?.displayName || 'Unknown'}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="conversations-wrapper">
+          {loading ? (
+            <p className="loading-text">Loading conversations...</p>
+          ) : conversations.length === 0 ? (
+            <div className="empty-conversations">
+              <p>💬 No conversations yet</p>
+            </div>
+          ) : (
+            <div className="conversations-list">
+              {conversations.map((conv) => {
+                const friendData = userDetails[conv.userId];
+                const isFromCurrentUser = conv.lastMessage.senderId === user?.uid;
+                return (
+                  <button
+                    key={conv.userId}
+                    className="conversation-item"
+                    onClick={() => handleStartConversation(conv.userId)}
+                  >
+                    <div className="conv-avatar">
+                      {friendData?.displayName?.charAt(0).toUpperCase() || 'U'}
+                    </div>
+                    <div className="conv-info">
+                      <p className="conv-name">{friendData?.displayName || 'Unknown'}</p>
+                      <p className="conv-preview">
+                        {isFromCurrentUser ? 'You: ' : ''}{conv.lastMessage.text.substring(0, 40)}
+                        {conv.lastMessage.text.length > 40 ? '...' : ''}
+                      </p>
+                    </div>
+                    <span className="conv-time">
+                      {formatTime(conv.lastMessage.timestamp)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
