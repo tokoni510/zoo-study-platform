@@ -6,9 +6,6 @@ import {
   getUserGroups,
   createGroup,
   joinGroup,
-  leaveGroup,
-  editGroup,
-  deleteGroup,
 } from "../services/groups";
 import Header from "../components/Header";
 import Sidebar from "../components/Sidebar";
@@ -34,14 +31,6 @@ function Groups() {
   const [subject, setSubject] = useState("");
   const [description, setDescription] = useState("");
   const [creating, setCreating] = useState(false);
-
-  // Edit modal states
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [editingGroup, setEditingGroup] = useState(null);
-  const [editGroupName, setEditGroupName] = useState("");
-  const [editSubject, setEditSubject] = useState("");
-  const [editDescription, setEditDescription] = useState("");
-  const [saving, setSaving] = useState(false);
 
   const navigate = useNavigate();
   const user = auth.currentUser;
@@ -144,62 +133,8 @@ function Groups() {
     }
   };
 
-  const handleLeaveGroup = async (e, groupId) => {
-    e.stopPropagation();
-    if (!window.confirm("Are you sure you want to leave this group?")) return;
-
-    const result = await leaveGroup(groupId, user.uid, user.displayName || "Anonymous");
-    if (result.success) {
-      loadGroups();
-    } else {
-      alert(result.error);
-    }
-  };
-
-  const handleOpenEditModal = (e, group) => {
-    e.stopPropagation();
-    setEditingGroup(group);
-    setEditGroupName(group.name);
-    setEditSubject(group.subject);
-    setEditDescription(group.description);
-    setShowEditModal(true);
-  };
-
-  const handleEditGroup = async (e) => {
-    e.preventDefault();
-    setSaving(true);
-    const result = await editGroup(editingGroup.id, {
-      name: editGroupName,
-      subject: editSubject,
-      description: editDescription,
-    });
-    if (result.success) {
-      setShowEditModal(false);
-      loadGroups();
-    } else {
-      alert(result.error);
-    }
-    setSaving(false);
-  };
-
-  const handleDeleteGroup = async (e, groupId) => {
-    e.stopPropagation();
-    if (!window.confirm("Are you sure you want to delete this group? This cannot be undone.")) return;
-
-    const result = await deleteGroup(groupId);
-    if (result.success) {
-      loadGroups();
-    } else {
-      alert(result.error);
-    }
-  };
-
   const isUserInGroup = (groupId) => {
     return myGroups.some((group) => group.id === groupId);
-  };
-
-  const isUserCreator = (group) => {
-    return group.createdBy === user?.uid;
   };
 
   const getUniqueSubjects = () => {
@@ -367,41 +302,21 @@ function Groups() {
                       <span>👤 by {group.createdByName}</span>
                     </div>
 
-                    <div className="group-card-actions">
-                      {isUserCreator(group) ? (
-                        <>
-                          <button
-                            className="edit-button"
-                            onClick={(e) => handleOpenEditModal(e, group)}
-                          >
-                            Edit
-                          </button>
-                          <button
-                            className="delete-button"
-                            onClick={(e) => handleDeleteGroup(e, group.id)}
-                          >
-                            Delete
-                          </button>
-                        </>
-                      ) : isUserInGroup(group.id) ? (
-                        <button
-                          className="leave-button"
-                          onClick={(e) => handleLeaveGroup(e, group.id)}
-                        >
-                          Leave
-                        </button>
-                      ) : (
-                        <button
-                          className="join-button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleJoinGroup(group.id);
-                          }}
-                        >
-                          Join Group
-                        </button>
-                      )}
-                    </div>
+                    {isUserInGroup(group.id) ? (
+                      <button className="joined-button" disabled>
+                        ✓ Joined
+                      </button>
+                    ) : (
+                      <button
+                        className="join-button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleJoinGroup(group.id);
+                        }}
+                      >
+                        Join Group
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -409,65 +324,6 @@ function Groups() {
           )}
         </div>
       </div>
-
-      {showEditModal && (
-        <div
-          className="modal-overlay"
-          onClick={() => setShowEditModal(false)}
-        >
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2>Edit Study Group</h2>
-              <button
-                className="close-button"
-                onClick={() => setShowEditModal(false)}
-              >
-                ×
-              </button>
-            </div>
-
-            <form onSubmit={handleEditGroup}>
-              <div className="input-group">
-                <label>Group Name *</label>
-                <input
-                  type="text"
-                  value={editGroupName}
-                  onChange={(e) => setEditGroupName(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="input-group">
-                <label>Subject/Course *</label>
-                <input
-                  type="text"
-                  value={editSubject}
-                  onChange={(e) => setEditSubject(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="input-group">
-                <label>Description *</label>
-                <textarea
-                  value={editDescription}
-                  onChange={(e) => setEditDescription(e.target.value)}
-                  rows="4"
-                  required
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="submit-button"
-                disabled={saving}
-              >
-                {saving ? "Saving..." : "Save Changes"}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
 
       {showCreateModal && (
         <div

@@ -43,33 +43,6 @@
   margin: 0 auto;
 }
 
-.main-layout {
-  margin-top: 80px;
-  display: flex;
-}
-
-.group-detail-content-with-sidebar {
-  margin-left: 250px;
-  flex: 1;
-  width: calc(100% - 250px);
-  padding: 40px;
-}
-
-.back-button-inline {
-  background: none;
-  border: none;
-  color: #667eea;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 0 0 20px 0;
-  display: block;
-}
-
-.back-button-inline:hover {
-  text-decoration: underline;
-}
-
 .group-header-card {
   background: white;
   padding: 40px;
@@ -193,9 +166,7 @@
   padding: 20px;
   background: #f8f9fa;
   border-radius: 15px;
-  transition:
-    transform 0.3s,
-    box-shadow 0.3s;
+  transition: transform 0.3s, box-shadow 0.3s;
 }
 
 .member-card:hover {
@@ -284,16 +255,6 @@
 
 /* Responsive Design */
 @media (max-width: 768px) {
-  .main-layout {
-    flex-direction: column;
-  }
-
-  .group-detail-content-with-sidebar {
-    margin-left: 0;
-    width: 100%;
-    padding: 20px;
-  }
-
   .group-detail-nav {
     flex-direction: column;
     gap: 15px;
@@ -335,4 +296,77 @@
   .members-list {
     grid-template-columns: 1fr;
   }
+}
+.group-detail-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  height: 80px;
+}
+
+.main-layout {
+  margin-top: 80px;
+  display: flex;
+}
+
+.group-detail-content-with-sidebar {
+  margin-left: 250px;
+  flex: 1;
+  width: calc(100% - 250px);
+  padding: 40px;
+}
+
+@media (max-width: 768px) {
+  .group-detail-content-with-sidebar {
+    margin-left: 70px;
+    width: calc(100% - 70px);
+  }
+}
+.group-detail-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  height: 80px;
+}
+
+.main-layout {
+  margin-top: 80px;
+  display: flex;
+}
+
+.group-detail-content-with-sidebar {
+  margin-left: 250px;
+  flex: 1;
+  width: calc(100% - 250px);
+}
+
+@media (max-width: 768px) {
+  .group-detail-content-with-sidebar {
+    margin-left: 70px;
+    width: calc(100% - 70px);
+  }
+}
+.back-button-inline {
+  background: white;
+  color: #667eea;
+  border: 2px solid #667eea;
+  padding: 10px 20px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s;
+  margin-bottom: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.back-button-inline:hover {
+  background: #667eea;
+  color: white;
+  transform: translateX(-5px);
 }

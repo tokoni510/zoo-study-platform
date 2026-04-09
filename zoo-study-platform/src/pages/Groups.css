@@ -212,60 +212,6 @@
   cursor: not-allowed;
 }
 
-.group-card-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.leave-button {
-  background: #fff3e0;
-  color: #e65100;
-  border: 2px solid #e65100;
-  padding: 10px 20px;
-  border-radius: 20px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.leave-button:hover {
-  background: #e65100;
-  color: white;
-}
-
-.edit-button {
-  background: #e3f2fd;
-  color: #1565c0;
-  border: 2px solid #1565c0;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.edit-button:hover {
-  background: #1565c0;
-  color: white;
-}
-
-.delete-button {
-  background: #fce4ec;
-  color: #c62828;
-  border: 2px solid #c62828;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.delete-button:hover {
-  background: #c62828;
-  color: white;
-}
-
 .loading {
   text-align: center;
   padding: 60px;

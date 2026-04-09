@@ -1,9 +1,10 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getGroupById } from "../services/groups";
 import { auth } from "../firebase";
 import Header from "../components/Header";
 import Sidebar from "../components/Sidebar";
+import ChatBox from '../components/ChatBox';
 import "./GroupDetail.css";
 
 function GroupDetail() {
@@ -99,7 +100,9 @@ function GroupDetail() {
 
           <div className="detail-tabs">
             <button
-              className={`detail-tab ${activeTab === "members" ? "active" : ""}`}
+              className={`detail-tab ${
+                activeTab === "members" ? "active" : ""
+              }`}
               onClick={() => setActiveTab("members")}
             >
               👥 Members ({group.memberCount})
@@ -145,14 +148,8 @@ function GroupDetail() {
 
             {activeTab === "chat" && (
               <div className="chat-section">
-                <div className="coming-soon-box">
-                  <h3>💬 Group Chat</h3>
-                  <p>Real-time chat coming soon!</p>
-                  <p className="feature-description">
-                    You&apos;ll be able to send messages, share links, and
-                    collaborate with your group members in real-time.
-                  </p>
-                </div>
+                <h3>Group Chat</h3>
+                <ChatBox groupId={groupId} />
               </div>
             )}
 
