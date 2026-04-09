@@ -23,6 +23,12 @@ function Header() {
         >
           Dashboard
         </button>
+        <button
+          onClick={() => navigate("/friends")}
+          className="header-button"
+        >
+          👥 Friends
+        </button>
         <button onClick={() => navigate("/profile")} className="header-button">
           Profile
         </button>

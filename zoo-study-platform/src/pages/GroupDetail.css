@@ -153,6 +153,34 @@
   margin-bottom: 25px;
 }
 
+.members-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.members-section-header h3 {
+  margin: 0;
+}
+
+.invite-friends-button {
+  background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 25px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 0.95rem;
+}
+
+.invite-friends-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+}
+
 .members-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));

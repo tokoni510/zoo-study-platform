@@ -5,6 +5,7 @@ import { auth } from "../firebase";
 import Header from "../components/Header";
 import Sidebar from "../components/Sidebar";
 import ChatBox from '../components/ChatBox';
+import InviteFriendsModal from '../components/InviteFriendsModal';
 import "./GroupDetail.css";
 
 function GroupDetail() {
@@ -15,6 +16,7 @@ function GroupDetail() {
   const [group, setGroup] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("members");
+  const [inviteModalOpen, setInviteModalOpen] = useState(false);
 
   useEffect(() => {
     loadGroupDetails();
@@ -124,7 +126,17 @@ function GroupDetail() {
           <div className="tab-content">
             {activeTab === "members" && (
               <div className="members-section">
-                <h3>Group Members</h3>
+                <div className="members-section-header">
+                  <h3>Group Members</h3>
+                  {isUserMember() && (
+                    <button
+                      className="invite-friends-button"
+                      onClick={() => setInviteModalOpen(true)}
+                    >
+                      ➕ Invite Friends
+                    </button>
+                  )}
+                </div>
                 <div className="members-list">
                   {group.memberNames?.map((memberName, index) => (
                     <div key={index} className="member-card">
@@ -168,6 +180,13 @@ function GroupDetail() {
           </div>
         </div>
       </div>
+
+      <InviteFriendsModal
+        isOpen={inviteModalOpen}
+        onClose={() => setInviteModalOpen(false)}
+        groupId={groupId}
+        groupName={group?.name}
+      />
     </div>
   );
 }
