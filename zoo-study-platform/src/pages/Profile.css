@@ -61,6 +61,13 @@
   font-weight: bold;
   flex-shrink: 0;
   box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+  overflow: hidden;
+}
+
+.profile-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .profile-info-section {
@@ -387,6 +394,86 @@
     display: flex;
     flex-direction: column;
     gap: 15px;
+  }
+
+  .photo-upload-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 12px;
+  }
+
+  .current-photo {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #667eea;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-size: 2rem;
+    font-weight: bold;
+  }
+
+  .profile-photo-preview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .no-photo {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-size: 2rem;
+    font-weight: bold;
+  }
+
+  .photo-controls {
+    display: flex;
+    gap: 10px;
+  }
+
+  .upload-photo-btn {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+  }
+
+  .upload-photo-btn:hover {
+    background: #764ba2;
+    transform: translateY(-2px);
+  }
+
+  .remove-photo-btn {
+    background: #e53e3e;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+  }
+
+  .remove-photo-btn:hover {
+    background: #c53030;
+    transform: translateY(-2px);
   }
 .loading-full {
   display: flex;

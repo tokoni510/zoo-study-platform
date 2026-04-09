@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth } from "../firebase";
-import { updateUserCredentials } from "../services/profile";
+import { updateUserCredentials, uploadProfilePhoto, deleteProfilePhoto, getUserProfile } from "../services/profile";
 import { getUserGroups } from "../services/groups";
 import Header from "../components/Header";
 import Sidebar from "../components/Sidebar";
@@ -17,6 +17,8 @@ function Profile() {
   const [newEmail, setNewEmail] = useState(user?.email || "");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [profilePhoto, setProfilePhoto] = useState(user?.photoURL || null);
+  const [photoFile, setPhotoFile] = useState(null);
   const [userGroups, setUserGroups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -33,6 +35,14 @@ function Profile() {
       const groupsResult = await getUserGroups(user.uid);
       if (groupsResult.success) {
         setUserGroups(groupsResult.groups);
+      }
+
+      // Get profile data including photoURL
+      const profileResult = await getUserProfile(user.uid);
+      if (profileResult.success && profileResult.profile) {
+        setProfilePhoto(profileResult.profile.photoURL || user.photoURL);
+      } else {
+        setProfilePhoto(user.photoURL);
       }
     }
 
@@ -58,21 +68,40 @@ function Profile() {
     setSaving(true);
     setError("");
 
-    const result = await updateUserCredentials({
-      newName: newName.trim(),
-      newEmail: newEmail.trim(),
-      newPassword: newPassword.trim() || null,
-    });
+    try {
+      // Handle photo upload first if there's a new photo
+      let photoURL = profilePhoto;
+      if (photoFile) {
+        const uploadResult = await uploadProfilePhoto(user.uid, photoFile);
+        if (!uploadResult.success) {
+          setError(uploadResult.error);
+          setSaving(false);
+          return;
+        }
+        photoURL = uploadResult.photoURL;
+        setProfilePhoto(photoURL);
+      }
 
-    if (result.success) {
-      setDisplayName(newName.trim());
-      setIsEditing(false);
-      setNewPassword("");
-      setConfirmPassword("");
-      alert("Profile updated successfully.");
-      window.location.reload();
-    } else {
-      setError(result.error);
+      // Update credentials
+      const result = await updateUserCredentials({
+        newName: newName.trim(),
+        newEmail: newEmail.trim(),
+        newPassword: newPassword.trim() || null,
+      });
+
+      if (result.success) {
+        setDisplayName(newName.trim());
+        setIsEditing(false);
+        setNewPassword("");
+        setConfirmPassword("");
+        setPhotoFile(null);
+        alert("Profile updated successfully.");
+        window.location.reload();
+      } else {
+        setError(result.error);
+      }
+    } catch (err) {
+      setError("Failed to update profile");
     }
 
     setSaving(false);
@@ -83,8 +112,38 @@ function Profile() {
     setNewEmail(user?.email || "");
     setNewPassword("");
     setConfirmPassword("");
+    setPhotoFile(null);
     setIsEditing(false);
     setError("");
+  };
+
+  const handlePhotoChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setPhotoFile(file);
+      // Preview the selected image
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setProfilePhoto(e.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    if (profilePhoto && !photoFile) {
+      // Only delete if it's an uploaded photo, not a preview
+      const result = await deleteProfilePhoto(user.uid);
+      if (result.success) {
+        setProfilePhoto(null);
+        alert("Profile photo removed.");
+      } else {
+        alert(result.error);
+      }
+    } else {
+      setProfilePhoto(user?.photoURL || null);
+      setPhotoFile(null);
+    }
   };
 
   const getInitials = (name) => {
@@ -119,7 +178,15 @@ function Profile() {
         <div className="profile-content-with-sidebar">
           <div className="profile-header-card">
             <div className="profile-avatar-large">
-              {getInitials(displayName)}
+              {profilePhoto ? (
+                <img
+                  src={profilePhoto}
+                  alt="Profile"
+                  className="profile-photo"
+                />
+              ) : (
+                getInitials(displayName)
+              )}
             </div>
 
             <div className="profile-info-section">
@@ -249,6 +316,40 @@ function Profile() {
                 </div>
 
                 <div className="edit-name-section">
+                  <div className="photo-upload-section">
+                    <div className="current-photo">
+                      {profilePhoto ? (
+                        <img
+                          src={profilePhoto}
+                          alt="Current profile"
+                          className="profile-photo-preview"
+                        />
+                      ) : (
+                        <div className="no-photo">{getInitials(newName)}</div>
+                      )}
+                    </div>
+                    <div className="photo-controls">
+                      <label className="upload-photo-btn">
+                        📷 Choose Photo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handlePhotoChange}
+                          style={{ display: "none" }}
+                        />
+                      </label>
+                      {profilePhoto && (
+                        <button
+                          type="button"
+                          className="remove-photo-btn"
+                          onClick={handleRemovePhoto}
+                        >
+                          🗑️ Remove
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
                   <input
                     type="text"
                     className="name-input"
