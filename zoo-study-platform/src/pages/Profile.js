@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth } from "../firebase";
-import { updateUserName } from "../services/profile";
+import { updateUserCredentials } from "../services/profile";
 import { getUserGroups } from "../services/groups";
 import Header from "../components/Header";
 import Sidebar from "../components/Sidebar";
@@ -14,6 +14,9 @@ function Profile() {
   const [isEditing, setIsEditing] = useState(false);
   const [displayName, setDisplayName] = useState(user?.displayName || "");
   const [newName, setNewName] = useState(user?.displayName || "");
+  const [newEmail, setNewEmail] = useState(user?.email || "");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [userGroups, setUserGroups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -42,14 +45,31 @@ function Profile() {
       return;
     }
 
+    if (newPassword !== confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
+
+    if (newPassword && newPassword.length < 6) {
+      setError("Password must be at least 6 characters");
+      return;
+    }
+
     setSaving(true);
     setError("");
 
-    const result = await updateUserName(newName.trim());
+    const result = await updateUserCredentials({
+      newName: newName.trim(),
+      newEmail: newEmail.trim(),
+      newPassword: newPassword.trim() || null,
+    });
 
     if (result.success) {
       setDisplayName(newName.trim());
       setIsEditing(false);
+      setNewPassword("");
+      setConfirmPassword("");
+      alert("Profile updated successfully.");
       window.location.reload();
     } else {
       setError(result.error);
@@ -60,6 +80,9 @@ function Profile() {
 
   const handleCancelEdit = () => {
     setNewName(displayName);
+    setNewEmail(user?.email || "");
+    setNewPassword("");
+    setConfirmPassword("");
     setIsEditing(false);
     setError("");
   };
@@ -100,46 +123,13 @@ function Profile() {
             </div>
 
             <div className="profile-info-section">
-              {!isEditing ? (
-                <>
-                  <h1>{displayName || "No Name Set"}</h1>
-                  <button
-                    className="edit-button"
-                    onClick={() => setIsEditing(true)}
-                  >
-                    ✏️ Edit Name
-                  </button>
-                </>
-              ) : (
-                <div className="edit-name-section">
-                  <input
-                    type="text"
-                    className="name-input"
-                    value={newName}
-                    onChange={(e) => setNewName(e.target.value)}
-                    placeholder="Enter your name"
-                    autoFocus
-                  />
-                  <div className="edit-buttons">
-                    <button
-                      className="save-button"
-                      onClick={handleSaveName}
-                      disabled={saving}
-                    >
-                      {saving ? "Saving..." : "✓ Save"}
-                    </button>
-                    <button
-                      className="cancel-button"
-                      onClick={handleCancelEdit}
-                      disabled={saving}
-                    >
-                      ✕ Cancel
-                    </button>
-                  </div>
-                  {error && <div className="error-message-inline">{error}</div>}
-                </div>
-              )}
-
+              <h1>{displayName || "No Name Set"}</h1>
+              <button
+                className="edit-button"
+                onClick={() => setIsEditing(true)}
+              >
+                ✏️ Edit Profile
+              </button>
               <p className="profile-email">📧 {user?.email}</p>
             </div>
           </div>
@@ -241,6 +231,75 @@ function Profile() {
               </div>
             </div>
           </div>
+
+          {isEditing && (
+            <div className="modal-overlay" onClick={handleCancelEdit}>
+              <div
+                className="modal-content"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="modal-header">
+                  <h2>Edit Profile</h2>
+                  <button
+                    className="close-button"
+                    onClick={handleCancelEdit}
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <div className="edit-name-section">
+                  <input
+                    type="text"
+                    className="name-input"
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder="Enter your name"
+                    autoFocus
+                  />
+                  <input
+                    type="email"
+                    className="name-input"
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    placeholder="Enter your email"
+                  />
+                  <input
+                    type="password"
+                    className="name-input"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="New password (leave blank to keep current)"
+                  />
+                  <input
+                    type="password"
+                    className="name-input"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Confirm new password"
+                  />
+                  {error && <div className="error-message-inline">{error}</div>}
+
+                  <div className="edit-buttons">
+                    <button
+                      className="save-button"
+                      onClick={handleSaveName}
+                      disabled={saving}
+                    >
+                      {saving ? "Saving..." : "✓ Save"}
+                    </button>
+                    <button
+                      className="cancel-button"
+                      onClick={handleCancelEdit}
+                      disabled={saving}
+                    >
+                      ✕ Cancel
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

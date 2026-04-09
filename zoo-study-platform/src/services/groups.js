@@ -4,6 +4,7 @@ import {
   getDocs,
   doc,
   updateDoc,
+  deleteDoc,
   arrayUnion,
   query,
   where,
@@ -94,17 +95,87 @@ export const joinGroup = async (groupId, userId, userName) => {
           error: "You are already a member of this group",
         };
       }
+
+      await updateDoc(groupRef, {
+        members: arrayUnion(userId),
+        memberNames: arrayUnion(userName),
+        memberCount: (groupData.memberCount || groupData.members.length) + 1,
+      });
+
+      return { success: true };
     }
 
+    return { success: false, error: "Group not found" };
+  } catch (error) {
+    console.error("Error joining group:", error);
+    return { success: false, error: error.message };
+  }
+};
+
+// Leave a group
+export const leaveGroup = async (groupId, userId) => {
+  try {
+    const groupRef = doc(db, "groups", groupId);
+    const groupDoc = await getDoc(groupRef);
+
+    if (!groupDoc.exists()) {
+      return { success: false, error: "Group not found" };
+    }
+
+    const groupData = groupDoc.data();
+    if (!groupData.members.includes(userId)) {
+      return { success: false, error: "You are not a member of this group" };
+    }
+
+    if (groupData.createdBy === userId) {
+      return {
+        success: false,
+        error:
+          "Group creators cannot leave the group. Delete the group instead.",
+      };
+    }
+
+    const memberIndex = groupData.members.indexOf(userId);
+    const updatedMembers = groupData.members.filter((id) => id !== userId);
+    const updatedNames = Array.isArray(groupData.memberNames)
+      ? groupData.memberNames.filter((_, index) => index !== memberIndex)
+      : [];
+
     await updateDoc(groupRef, {
-      members: arrayUnion(userId),
-      memberNames: arrayUnion(userName),
-      memberCount: groupDoc.data().members.length + 1,
+      members: updatedMembers,
+      memberNames: updatedNames,
+      memberCount: Math.max((groupData.memberCount || groupData.members.length) - 1, 0),
     });
 
     return { success: true };
   } catch (error) {
-    console.error("Error joining group:", error);
+    console.error("Error leaving group:", error);
+    return { success: false, error: error.message };
+  }
+};
+
+// Edit group details
+export const editGroup = async (groupId, updates) => {
+  try {
+    const groupRef = doc(db, "groups", groupId);
+    await updateDoc(groupRef, {
+      ...updates,
+      updatedAt: serverTimestamp(),
+    });
+    return { success: true };
+  } catch (error) {
+    console.error("Error editing group:", error);
+    return { success: false, error: error.message };
+  }
+};
+
+// Delete a group
+export const deleteGroup = async (groupId) => {
+  try {
+    await deleteDoc(doc(db, "groups", groupId));
+    return { success: true };
+  } catch (error) {
+    console.error("Error deleting group:", error);
     return { success: false, error: error.message };
   }
 };

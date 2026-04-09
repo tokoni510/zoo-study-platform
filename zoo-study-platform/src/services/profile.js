@@ -1,30 +1,42 @@
-import { updateProfile } from "firebase/auth";
+import { updateProfile, updateEmail, updatePassword } from "firebase/auth";
 import { doc, setDoc, getDoc } from "firebase/firestore";
 import { auth, db } from "../firebase";
 
-// Update user's display name in Firebase Auth
-export const updateUserName = async (newName) => {
+// Update user's profile info in Firebase Auth and Firestore
+export const updateUserCredentials = async ({
+  newName,
+  newEmail,
+  newPassword,
+}) => {
   try {
     const user = auth.currentUser;
-    if (user) {
-      await updateProfile(user, {
-        displayName: newName,
-      });
-
-      // Also update in Firestore user document
-      await setDoc(
-        doc(db, "users", user.uid),
-        {
-          displayName: newName,
-          email: user.email,
-          updatedAt: new Date(),
-        },
-        { merge: true }
-      );
-
-      return { success: true };
+    if (!user) {
+      return { success: false, error: "No user logged in" };
     }
-    return { success: false, error: "No user logged in" };
+
+    if (newName && newName !== user.displayName) {
+      await updateProfile(user, { displayName: newName });
+    }
+
+    if (newEmail && newEmail !== user.email) {
+      await updateEmail(user, newEmail);
+    }
+
+    if (newPassword) {
+      await updatePassword(user, newPassword);
+    }
+
+    await setDoc(
+      doc(db, "users", user.uid),
+      {
+        displayName: newName || user.displayName,
+        email: newEmail || user.email,
+        updatedAt: new Date(),
+      },
+      { merge: true }
+    );
+
+    return { success: true };
   } catch (error) {
     return { success: false, error: error.message };
   }

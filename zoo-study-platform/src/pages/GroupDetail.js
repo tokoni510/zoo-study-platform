@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { getGroupById } from "../services/groups";
+import {
+  getGroupById,
+  leaveGroup,
+  editGroup,
+  deleteGroup,
+} from "../services/groups";
 import { auth } from "../firebase";
 import Header from "../components/Header";
 import Sidebar from "../components/Sidebar";
@@ -17,6 +22,11 @@ function GroupDetail() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("members");
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editSubject, setEditSubject] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [actionLoading, setActionLoading] = useState(false);
 
   useEffect(() => {
     loadGroupDetails();
@@ -39,6 +49,90 @@ function GroupDetail() {
 
   const isUserMember = () => {
     return group?.members?.includes(user?.uid);
+  };
+
+  const isGroupCreator = () => {
+    return group?.createdBy === user?.uid;
+  };
+
+  const openEditModal = () => {
+    if (!group) return;
+    setEditName(group.name);
+    setEditSubject(group.subject);
+    setEditDescription(group.description);
+    setEditModalOpen(true);
+  };
+
+  const handleLeaveGroup = async () => {
+    if (!user) return;
+    const confirmed = window.confirm(
+      "Are you sure you want to leave this group?"
+    );
+    if (!confirmed) {
+      return;
+    }
+
+    setActionLoading(true);
+    const result = await leaveGroup(groupId, user.uid);
+    setActionLoading(false);
+
+    if (result.success) {
+      alert("You have left the group.");
+      navigate("/groups");
+    } else {
+      alert(result.error || "Unable to leave group.");
+    }
+  };
+
+  const handleDeleteGroup = async () => {
+    const confirmed = window.confirm(
+      "Delete this group permanently? This cannot be undone."
+    );
+    if (!confirmed) {
+      return;
+    }
+
+    setActionLoading(true);
+    const result = await deleteGroup(groupId);
+    setActionLoading(false);
+
+    if (result.success) {
+      alert("Group deleted successfully.");
+      navigate("/groups");
+    } else {
+      alert(result.error || "Unable to delete group.");
+    }
+  };
+
+  const handleSaveGroup = async (e) => {
+    e.preventDefault();
+    const confirmed = window.confirm(
+      "Save changes to this group?"
+    );
+    if (!confirmed) {
+      return;
+    }
+
+    setActionLoading(true);
+    const result = await editGroup(groupId, {
+      name: editName,
+      subject: editSubject,
+      description: editDescription,
+    });
+    setActionLoading(false);
+
+    if (result.success) {
+      setGroup((prev) => ({
+        ...prev,
+        name: editName,
+        subject: editSubject,
+        description: editDescription,
+      }));
+      setEditModalOpen(false);
+      alert("Group information updated.");
+    } else {
+      alert(result.error || "Unable to update group information.");
+    }
   };
 
   if (loading) {
@@ -96,6 +190,35 @@ function GroupDetail() {
                 <span className="not-member-badge">
                   ⚠️ You are not a member
                 </span>
+              )}
+            </div>
+            <div className="group-actions">
+              {isGroupCreator() && (
+                <>
+                  <button
+                    className="edit-group-button"
+                    onClick={openEditModal}
+                    disabled={actionLoading}
+                  >
+                    ✏️ Edit Group
+                  </button>
+                  <button
+                    className="delete-group-button"
+                    onClick={handleDeleteGroup}
+                    disabled={actionLoading}
+                  >
+                    🗑️ Delete Group
+                  </button>
+                </>
+              )}
+              {isUserMember() && !isGroupCreator() && (
+                <button
+                  className="leave-group-button"
+                  onClick={handleLeaveGroup}
+                  disabled={actionLoading}
+                >
+                  🚪 Leave Group
+                </button>
               )}
             </div>
           </div>
@@ -187,6 +310,77 @@ function GroupDetail() {
         groupId={groupId}
         groupName={group?.name}
       />
+
+      {editModalOpen && (
+        <div
+          className="modal-overlay"
+          onClick={() => setEditModalOpen(false)}
+        >
+          <div
+            className="modal-content"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <h2>Edit Group Details</h2>
+              <button
+                className="close-button"
+                onClick={() => setEditModalOpen(false)}
+              >
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveGroup}>
+              <div className="input-group">
+                <label>Group Name</label>
+                <input
+                  type="text"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="input-group">
+                <label>Subject</label>
+                <input
+                  type="text"
+                  value={editSubject}
+                  onChange={(e) => setEditSubject(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="input-group">
+                <label>Description</label>
+                <textarea
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  rows="4"
+                  required
+                />
+              </div>
+
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="cancel-button"
+                  onClick={() => setEditModalOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="save-button"
+                  disabled={actionLoading}
+                >
+                  {actionLoading ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
