@@ -4,7 +4,8 @@ import {
   signOut,
   updateProfile
 } from 'firebase/auth';
-import { auth } from '../firebase';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { auth, db } from '../firebase';
 
 // Sign up new user
 export const signUp = async (email, password, displayName) => {
@@ -14,6 +15,14 @@ export const signUp = async (email, password, displayName) => {
     // Update user profile with name
     await updateProfile(userCredential.user, {
       displayName: displayName
+    });
+
+    // Create Firestore user document
+    await setDoc(doc(db, 'users', userCredential.user.uid), {
+      displayName: displayName,
+      email: email,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
     });
     
     return { success: true, user: userCredential.user };
