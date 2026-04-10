@@ -26,7 +26,11 @@ function GroupDetail() {
   const [editName, setEditName] = useState("");
   const [editSubject, setEditSubject] = useState("");
   const [editDescription, setEditDescription] = useState("");
+  const [editPrivate, setEditPrivate] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
+  const [confirmAction, setConfirmAction] = useState("");
 
   useEffect(() => {
     loadGroupDetails();
@@ -40,7 +44,8 @@ function GroupDetail() {
     if (result.success) {
       setGroup(result.group);
     } else {
-      alert("Group not found");
+      setMessage("Group not found.");
+      setMessageType("error");
       navigate("/groups");
     }
 
@@ -60,64 +65,66 @@ function GroupDetail() {
     setEditName(group.name);
     setEditSubject(group.subject);
     setEditDescription(group.description);
+    setEditPrivate(group.private === true);
     setEditModalOpen(true);
   };
 
   const handleLeaveGroup = async () => {
     if (!user) return;
-    const confirmed = window.confirm(
-      "Are you sure you want to leave this group?"
-    );
-    if (!confirmed) {
+
+    if (confirmAction !== "leave") {
+      setConfirmAction("leave");
+      setMessage("Click leave again to confirm leaving this group.");
+      setMessageType("warning");
       return;
     }
 
+    setConfirmAction("");
     setActionLoading(true);
     const result = await leaveGroup(groupId, user.uid);
     setActionLoading(false);
 
     if (result.success) {
-      alert("You have left the group.");
+      setMessage("You have left the group.");
+      setMessageType("success");
       navigate("/groups");
     } else {
-      alert(result.error || "Unable to leave group.");
+      setMessage(result.error || "Unable to leave group.");
+      setMessageType("error");
     }
   };
 
   const handleDeleteGroup = async () => {
-    const confirmed = window.confirm(
-      "Delete this group permanently? This cannot be undone."
-    );
-    if (!confirmed) {
+    if (confirmAction !== "delete") {
+      setConfirmAction("delete");
+      setMessage("Click delete again to confirm removing this group permanently.");
+      setMessageType("warning");
       return;
     }
 
+    setConfirmAction("");
     setActionLoading(true);
     const result = await deleteGroup(groupId);
     setActionLoading(false);
 
     if (result.success) {
-      alert("Group deleted successfully.");
+      setMessage("Group deleted successfully.");
+      setMessageType("success");
       navigate("/groups");
     } else {
-      alert(result.error || "Unable to delete group.");
+      setMessage(result.error || "Unable to delete group.");
+      setMessageType("error");
     }
   };
 
   const handleSaveGroup = async (e) => {
     e.preventDefault();
-    const confirmed = window.confirm(
-      "Save changes to this group?"
-    );
-    if (!confirmed) {
-      return;
-    }
-
     setActionLoading(true);
     const result = await editGroup(groupId, {
       name: editName,
       subject: editSubject,
       description: editDescription,
+      private: editPrivate,
     });
     setActionLoading(false);
 
@@ -127,11 +134,14 @@ function GroupDetail() {
         name: editName,
         subject: editSubject,
         description: editDescription,
+        private: editPrivate,
       }));
       setEditModalOpen(false);
-      alert("Group information updated.");
+      setMessage("Group information updated.");
+      setMessageType("success");
     } else {
-      alert(result.error || "Unable to update group information.");
+      setMessage(result.error || "Unable to update group information.");
+      setMessageType("error");
     }
   };
 
@@ -177,10 +187,19 @@ function GroupDetail() {
             ← Back to Groups
           </button>
 
+          {message && (
+            <div className={`group-message ${messageType}`}>
+              {message}
+            </div>
+          )}
+
           <div className="group-header-card">
             <div className="group-header-info">
               <h1>{group.name}</h1>
               <span className="subject-badge">{group.subject}</span>
+              {group.private && (
+                <span className="private-badge">Private</span>
+              )}
             </div>
             <p className="group-description-full">{group.description}</p>
             <div className="group-meta">
@@ -207,7 +226,7 @@ function GroupDetail() {
                     onClick={handleDeleteGroup}
                     disabled={actionLoading}
                   >
-                    🗑️ Delete Group
+                    {confirmAction === 'delete' ? 'Confirm Delete' : '🗑️ Delete Group'}
                   </button>
                 </>
               )}
@@ -217,7 +236,7 @@ function GroupDetail() {
                   onClick={handleLeaveGroup}
                   disabled={actionLoading}
                 >
-                  🚪 Leave Group
+                  {confirmAction === 'leave' ? 'Confirm Leave' : '🚪 Leave Group'}
                 </button>
               )}
             </div>
@@ -359,6 +378,20 @@ function GroupDetail() {
                   rows="4"
                   required
                 />
+              </div>
+
+              <div className="input-group checkbox-group">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={editPrivate}
+                    onChange={(e) => setEditPrivate(e.target.checked)}
+                  />
+                  Make group private
+                </label>
+                <p className="field-help">
+                  Private groups will not appear in the All Groups tab.
+                </p>
               </div>
 
               <div className="modal-actions">

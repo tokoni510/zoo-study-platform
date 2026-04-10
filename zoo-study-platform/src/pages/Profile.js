@@ -9,20 +9,21 @@ import "./Profile.css";
 
 function Profile() {
   const navigate = useNavigate();
-  const user = auth.currentUser;
+  const [currentUser, setCurrentUser] = useState(auth.currentUser);
 
   const [isEditing, setIsEditing] = useState(false);
-  const [displayName, setDisplayName] = useState(user?.displayName || "");
-  const [newName, setNewName] = useState(user?.displayName || "");
-  const [newEmail, setNewEmail] = useState(user?.email || "");
+  const [displayName, setDisplayName] = useState(currentUser?.displayName || "");
+  const [newName, setNewName] = useState(currentUser?.displayName || "");
+  const [newEmail, setNewEmail] = useState(currentUser?.email || "");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [profilePhoto, setProfilePhoto] = useState(user?.photoURL || null);
+  const [profilePhoto, setProfilePhoto] = useState(currentUser?.photoURL || null);
   const [photoFile, setPhotoFile] = useState(null);
   const [userGroups, setUserGroups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
     loadUserData();
@@ -31,18 +32,18 @@ function Profile() {
   const loadUserData = async () => {
     setLoading(true);
 
-    if (user) {
-      const groupsResult = await getUserGroups(user.uid);
+    if (currentUser) {
+      const groupsResult = await getUserGroups(currentUser.uid);
       if (groupsResult.success) {
         setUserGroups(groupsResult.groups);
       }
 
       // Get profile data including photoURL
-      const profileResult = await getUserProfile(user.uid);
+      const profileResult = await getUserProfile(currentUser.uid);
       if (profileResult.success && profileResult.profile) {
-        setProfilePhoto(profileResult.profile.photoURL || user.photoURL);
+        setProfilePhoto(profileResult.profile.photoURL || currentUser.photoURL);
       } else {
-        setProfilePhoto(user.photoURL);
+        setProfilePhoto(currentUser.photoURL);
       }
     }
 
@@ -71,8 +72,8 @@ function Profile() {
     try {
       // Handle photo upload first if there's a new photo
       let photoURL = profilePhoto;
-      if (photoFile) {
-        const uploadResult = await uploadProfilePhoto(user.uid, photoFile);
+      if (photoFile && currentUser) {
+        const uploadResult = await uploadProfilePhoto(currentUser.uid, photoFile);
         if (!uploadResult.success) {
           setError(uploadResult.error);
           setSaving(false);
@@ -95,8 +96,12 @@ function Profile() {
         setNewPassword("");
         setConfirmPassword("");
         setPhotoFile(null);
-        alert("Profile updated successfully.");
-        window.location.reload();
+        setSuccessMessage("Profile updated successfully.");
+        setError("");
+        if (auth.currentUser) {
+          await auth.currentUser.reload();
+          setCurrentUser(auth.currentUser);
+        }
       } else {
         setError(result.error);
       }
@@ -109,12 +114,13 @@ function Profile() {
 
   const handleCancelEdit = () => {
     setNewName(displayName);
-    setNewEmail(user?.email || "");
+    setNewEmail(currentUser?.email || "");
     setNewPassword("");
     setConfirmPassword("");
     setPhotoFile(null);
     setIsEditing(false);
     setError("");
+    setSuccessMessage("");
   };
 
   const handlePhotoChange = (e) => {
@@ -131,17 +137,19 @@ function Profile() {
   };
 
   const handleRemovePhoto = async () => {
-    if (profilePhoto && !photoFile) {
+    if (profilePhoto && !photoFile && currentUser) {
       // Only delete if it's an uploaded photo, not a preview
-      const result = await deleteProfilePhoto(user.uid);
+      const result = await deleteProfilePhoto(currentUser.uid);
       if (result.success) {
         setProfilePhoto(null);
-        alert("Profile photo removed.");
+        setSuccessMessage("Profile photo removed.");
+        setError("");
       } else {
-        alert(result.error);
+        setError(result.error);
+        setSuccessMessage("");
       }
     } else {
-      setProfilePhoto(user?.photoURL || null);
+      setProfilePhoto(currentUser?.photoURL || null);
       setPhotoFile(null);
     }
   };
@@ -193,13 +201,24 @@ function Profile() {
               <h1>{displayName || "No Name Set"}</h1>
               <button
                 className="edit-button"
-                onClick={() => setIsEditing(true)}
+                onClick={() => {
+                  setIsEditing(true);
+                  setSuccessMessage("");
+                  setError("");
+                }}
               >
                 ✏️ Edit Profile
               </button>
-              <p className="profile-email">📧 {user?.email}</p>
+              <p className="profile-email">📧 {currentUser?.email}</p>
             </div>
           </div>
+
+          {successMessage && (
+            <div className="inline-message success">{successMessage}</div>
+          )}
+          {error && !isEditing && (
+            <div className="inline-message error">{error}</div>
+          )}
 
           <div className="stats-grid">
             <div className="stat-card">
@@ -227,7 +246,7 @@ function Profile() {
               <div className="stat-icon">⭐</div>
               <div className="stat-info">
                 <h3>
-                  {userGroups.filter((g) => g.createdBy === user?.uid).length}
+                  {userGroups.filter((g) => g.createdBy === currentUser?.uid).length}
                 </h3>
                 <p>Groups Created</p>
               </div>
@@ -257,7 +276,7 @@ function Profile() {
                   >
                     <div className="profile-group-header">
                       <h3>{group.name}</h3>
-                      {group.createdBy === user?.uid && (
+                      {group.createdBy === currentUser?.uid && (
                         <span className="creator-tag">Creator</span>
                       )}
                     </div>
@@ -281,20 +300,20 @@ function Profile() {
               <div className="info-item">
                 <label>Member Since</label>
                 <p>
-                  {new Date(user?.metadata?.creationTime).toLocaleDateString()}
+                  {new Date(currentUser?.metadata?.creationTime).toLocaleDateString()}
                 </p>
               </div>
               <div className="info-item">
                 <label>Last Sign In</label>
                 <p>
                   {new Date(
-                    user?.metadata?.lastSignInTime
+                    currentUser?.metadata?.lastSignInTime
                   ).toLocaleDateString()}
                 </p>
               </div>
               <div className="info-item">
                 <label>User ID</label>
-                <p className="user-id">{user?.uid?.substring(0, 20)}...</p>
+                <p className="user-id">{currentUser?.uid?.substring(0, 20)}...</p>
               </div>
             </div>
           </div>

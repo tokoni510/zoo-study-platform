@@ -26,6 +26,7 @@ export const createGroup = async (groupData, userId, userName) => {
       memberNames: [userName],
       createdAt: serverTimestamp(),
       memberCount: 1,
+      private: false,
     });
 
     return { success: true, groupId: groupRef.id };
@@ -42,10 +43,10 @@ export const getAllGroups = async () => {
     const groups = [];
 
     querySnapshot.forEach((doc) => {
-      groups.push({
-        id: doc.id,
-        ...doc.data(),
-      });
+      const groupData = { id: doc.id, ...doc.data() };
+      if (groupData.private !== true) {
+        groups.push(groupData);
+      }
     });
 
     return { success: true, groups };

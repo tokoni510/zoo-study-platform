@@ -18,6 +18,9 @@ function FriendsPanel() {
   const [activeTab, setActiveTab] = useState('friends');
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState('');
+  const [messageType, setMessageType] = useState('success');
+  const [confirmRemoveId, setConfirmRemoveId] = useState(null);
   const user = auth.currentUser;
 
   // Subscribe to friends
@@ -73,8 +76,11 @@ function FriendsPanel() {
     const result = await acceptFriendRequest(requestId);
     if (result.success) {
       setPendingRequests((prev) => prev.filter((req) => req.id !== requestId));
+      setMessage('Friend request accepted.');
+      setMessageType('success');
     } else {
-      alert(result.error || 'Error accepting friend request');
+      setMessage(result.error || 'Error accepting friend request');
+      setMessageType('error');
     }
   };
 
@@ -82,19 +88,31 @@ function FriendsPanel() {
     const result = await declineFriendRequest(requestId);
     if (result.success) {
       setPendingRequests((prev) => prev.filter((req) => req.id !== requestId));
+      setMessage('Friend request declined.');
+      setMessageType('success');
     } else {
-      alert(result.error || 'Error declining request');
+      setMessage(result.error || 'Error declining request');
+      setMessageType('error');
     }
   };
 
   const handleRemoveFriend = async (friendId, friendName) => {
-    if (window.confirm(`Remove ${friendName} from friends?`)) {
-      const result = await removeFriend(user.uid, friendId);
-      if (result.success) {
-        setFriends((prev) => prev.filter((f) => f.friendId !== friendId));
-      } else {
-        alert(result.error || 'Error removing friend');
-      }
+    if (confirmRemoveId !== friendId) {
+      setConfirmRemoveId(friendId);
+      setMessage(`Click remove again to confirm removing ${friendName || 'this friend'}.`);
+      setMessageType('warning');
+      return;
+    }
+
+    setConfirmRemoveId(null);
+    const result = await removeFriend(user.uid, friendId);
+    if (result.success) {
+      setFriends((prev) => prev.filter((f) => f.friendId !== friendId));
+      setMessage(`${friendName || 'Friend'} removed.`);
+      setMessageType('success');
+    } else {
+      setMessage(result.error || 'Error removing friend');
+      setMessageType('error');
     }
   };
 
@@ -109,6 +127,12 @@ function FriendsPanel() {
           ➕ Add Friend
         </button>
       </div>
+
+      {message && (
+        <div className={`inline-message ${messageType}`}>
+          {message}
+        </div>
+      )}
 
       <div className="friends-tabs">
         <button

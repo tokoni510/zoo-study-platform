@@ -11,6 +11,8 @@ function InviteFriendsModal({ isOpen, onClose, groupId, groupName }) {
   const [selectedFriends, setSelectedFriends] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const [inviting, setInviting] = useState(false);
+  const [message, setMessage] = useState('');
+  const [messageType, setMessageType] = useState('success');
   const user = auth.currentUser;
 
   // Subscribe to friends
@@ -55,11 +57,13 @@ function InviteFriendsModal({ isOpen, onClose, groupId, groupName }) {
 
   const handleInviteFriends = async () => {
     if (selectedFriends.size === 0) {
-      alert('Please select at least one friend');
+      setMessage('Please select at least one friend');
+      setMessageType('error');
       return;
     }
 
     setInviting(true);
+    setMessage('');
 
     let successCount = 0;
     for (const friendId of selectedFriends) {
@@ -78,16 +82,26 @@ function InviteFriendsModal({ isOpen, onClose, groupId, groupName }) {
     setInviting(false);
 
     if (successCount === selectedFriends.size) {
-      alert(`Successfully invited ${successCount} friend(s) to ${groupName}`);
+      setMessage(`Successfully invited ${successCount} friend(s) to ${groupName}`);
+      setMessageType('success');
       setSelectedFriends(new Set());
       onClose();
     } else {
-      alert(
+      setMessage(
         `Invited ${successCount} out of ${selectedFriends.size} friends. Some may already be members.`
       );
+      setMessageType('warning');
       setSelectedFriends(new Set());
     }
   };
+
+  useEffect(() => {
+    if (!isOpen) {
+      setMessage('');
+      setMessageType('success');
+      setSelectedFriends(new Set());
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -98,6 +112,11 @@ function InviteFriendsModal({ isOpen, onClose, groupId, groupName }) {
           <h2>Invite Friends to "{groupName}"</h2>
           <button className="close-button" onClick={onClose}>✕</button>
         </div>
+        {message && (
+          <div className={`inline-message ${messageType}`}>
+            {message}
+          </div>
+        )}
 
         <div className="friends-invite-list">
           {loading ? (

@@ -12,6 +12,7 @@ function DirectMessageChat({ friendId, friendName, onClose }) {
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState(null);
   const [friendData, setFriendData] = useState(null);
   const [user, setUser] = useState(auth.currentUser);
   const messagesEndRef = useRef(null);
@@ -69,8 +70,9 @@ function DirectMessageChat({ friendId, friendName, onClose }) {
 
     if (result.success) {
       setNewMessage('');
+      setError(null);
     } else {
-      alert('Failed to send message: ' + result.error);
+      setError('Failed to send message: ' + result.error);
     }
 
     setSending(false);
@@ -113,6 +115,12 @@ function DirectMessageChat({ friendId, friendName, onClose }) {
         </div>
         <button className="close-chat-btn" onClick={onClose}>✕</button>
       </div>
+
+      {error && (
+        <div className={`inline-message error`}>
+          {error}
+        </div>
+      )}
 
       <div className="messages-container">
         {messages.length === 0 ? (

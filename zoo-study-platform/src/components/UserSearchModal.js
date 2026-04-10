@@ -10,10 +10,14 @@ function UserSearchModal({ isOpen, onClose }) {
   const [loading, setLoading] = useState(false);
   const [sentRequests, setSentRequests] = useState(new Set());
   const [friendsList, setFriendsList] = useState(new Set());
+  const [message, setMessage] = useState('');
+  const [messageType, setMessageType] = useState('success');
   const user = auth.currentUser;
 
   const handleSearch = async (term) => {
     setSearchTerm(term);
+    setMessage("");
+
     if (!term.trim()) {
       setSearchResults([]);
       return;
@@ -35,6 +39,9 @@ function UserSearchModal({ isOpen, onClose }) {
       }
       
       setSearchResults(filtered);
+    } else {
+      setMessage(result.error || 'Search failed.');
+      setMessageType('error');
     }
     setLoading(false);
   };
@@ -44,8 +51,11 @@ function UserSearchModal({ isOpen, onClose }) {
     
     if (result.success) {
       setSentRequests((prev) => new Set(prev).add(userId));
+      setMessage('Friend request sent.');
+      setMessageType('success');
     } else {
-      alert(result.error || 'Error sending friend request');
+      setMessage(result.error || 'Error sending friend request');
+      setMessageType('error');
     }
   };
 
@@ -68,6 +78,12 @@ function UserSearchModal({ isOpen, onClose }) {
             className="search-input"
           />
         </div>
+
+        {message && (
+          <div className={`inline-message ${messageType}`}>
+            {message}
+          </div>
+        )}
 
         <div className="search-results">
           {loading && <p className="loading">Searching...</p>}

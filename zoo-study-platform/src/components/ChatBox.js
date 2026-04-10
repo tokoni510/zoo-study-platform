@@ -56,8 +56,9 @@ function ChatBox({ groupId }) {
 
     if (result.success) {
       setNewMessage(''); // Clear input
+      setError(null);
     } else {
-      alert('Failed to send message: ' + result.error);
+      setError('Failed to send message: ' + result.error);
     }
 
     setSending(false);

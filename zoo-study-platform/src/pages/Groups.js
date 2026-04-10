@@ -19,6 +19,8 @@ function Groups() {
   const [activeTab, setActiveTab] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
   const [showSearch, setShowSearch] = useState(false);
 
   // Search and filter states
@@ -126,10 +128,13 @@ function Groups() {
     );
 
     if (result.success) {
-      alert("Successfully joined the group!");
+      setMessage("Successfully joined the group!");
+      setMessageType("success");
+      setError("");
       loadGroups();
     } else {
-      alert(result.error);
+      setMessage(result.error || "Unable to join group.");
+      setMessageType("error");
     }
   };
 
@@ -172,6 +177,11 @@ function Groups() {
               </button>
             </div>
           </div>
+          {message && (
+            <div className={`inline-message ${messageType}`}>
+              {message}
+            </div>
+          )}
 
           {showSearch && (
             <div className="search-filter-section collapsible">
