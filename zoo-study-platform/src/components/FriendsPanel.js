@@ -1,25 +1,25 @@
-import React, { useState, useEffect } from 'react';
-import { auth } from '../firebase';
+import React, { useState, useEffect } from "react";
+import { auth } from "../firebase";
 import {
   subscribeToPendingRequests,
   subscribeToFriends,
   acceptFriendRequest,
   declineFriendRequest,
-  removeFriend
-} from '../services/friends';
-import { getUserProfile } from '../services/users';
-import UserSearchModal from './UserSearchModal';
-import './FriendsPanel.css';
+  removeFriend,
+} from "../services/friends";
+import { getUserProfile } from "../services/users";
+import UserSearchModal from "./UserSearchModal";
+import "./FriendsPanel.css";
 
 function FriendsPanel() {
   const [friends, setFriends] = useState([]);
   const [pendingRequests, setPendingRequests] = useState([]);
   const [userDetails, setUserDetails] = useState({});
-  const [activeTab, setActiveTab] = useState('friends');
+  const [activeTab, setActiveTab] = useState("friends");
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState('');
-  const [messageType, setMessageType] = useState('success');
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
   const [confirmRemoveId, setConfirmRemoveId] = useState(null);
   const user = auth.currentUser;
 
@@ -52,21 +52,24 @@ function FriendsPanel() {
   useEffect(() => {
     if (!user) return;
 
-    const unsubscribe = subscribeToPendingRequests(user.uid, async (requests) => {
-      setPendingRequests(requests);
+    const unsubscribe = subscribeToPendingRequests(
+      user.uid,
+      async (requests) => {
+        setPendingRequests(requests);
 
-      // Fetch user details for all requesters
-      const details = { ...userDetails };
-      for (const request of requests) {
-        if (!details[request.fromUserId]) {
-          const result = await getUserProfile(request.fromUserId);
-          if (result.success) {
-            details[request.fromUserId] = result.user;
+        // Fetch user details for all requesters
+        const details = { ...userDetails };
+        for (const request of requests) {
+          if (!details[request.fromUserId]) {
+            const result = await getUserProfile(request.fromUserId);
+            if (result.success) {
+              details[request.fromUserId] = result.user;
+            }
           }
         }
-      }
-      setUserDetails(details);
-    });
+        setUserDetails(details);
+      },
+    );
 
     return () => unsubscribe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -76,11 +79,11 @@ function FriendsPanel() {
     const result = await acceptFriendRequest(requestId);
     if (result.success) {
       setPendingRequests((prev) => prev.filter((req) => req.id !== requestId));
-      setMessage('Friend request accepted.');
-      setMessageType('success');
+      setMessage("Friend request accepted.");
+      setMessageType("success");
     } else {
-      setMessage(result.error || 'Error accepting friend request');
-      setMessageType('error');
+      setMessage(result.error || "Error accepting friend request");
+      setMessageType("error");
     }
   };
 
@@ -88,19 +91,21 @@ function FriendsPanel() {
     const result = await declineFriendRequest(requestId);
     if (result.success) {
       setPendingRequests((prev) => prev.filter((req) => req.id !== requestId));
-      setMessage('Friend request declined.');
-      setMessageType('success');
+      setMessage("Friend request declined.");
+      setMessageType("success");
     } else {
-      setMessage(result.error || 'Error declining request');
-      setMessageType('error');
+      setMessage(result.error || "Error declining request");
+      setMessageType("error");
     }
   };
 
   const handleRemoveFriend = async (friendId, friendName) => {
     if (confirmRemoveId !== friendId) {
       setConfirmRemoveId(friendId);
-      setMessage(`Click remove again to confirm removing ${friendName || 'this friend'}.`);
-      setMessageType('warning');
+      setMessage(
+        `Click remove again to confirm removing ${friendName || "this friend"}.`,
+      );
+      setMessageType("warning");
       return;
     }
 
@@ -108,11 +113,11 @@ function FriendsPanel() {
     const result = await removeFriend(user.uid, friendId);
     if (result.success) {
       setFriends((prev) => prev.filter((f) => f.friendId !== friendId));
-      setMessage(`${friendName || 'Friend'} removed.`);
-      setMessageType('success');
+      setMessage(`${friendName || "Friend"} removed.`);
+      setMessageType("success");
     } else {
-      setMessage(result.error || 'Error removing friend');
-      setMessageType('error');
+      setMessage(result.error || "Error removing friend");
+      setMessageType("error");
     }
   };
 
@@ -129,21 +134,19 @@ function FriendsPanel() {
       </div>
 
       {message && (
-        <div className={`inline-message ${messageType}`}>
-          {message}
-        </div>
+        <div className={`inline-message ${messageType}`}>{message}</div>
       )}
 
       <div className="friends-tabs">
         <button
-          className={`tab-button ${activeTab === 'friends' ? 'active' : ''}`}
-          onClick={() => setActiveTab('friends')}
+          className={`tab-button ${activeTab === "friends" ? "active" : ""}`}
+          onClick={() => setActiveTab("friends")}
         >
           👥 Friends ({friends.length})
         </button>
         <button
-          className={`tab-button ${activeTab === 'requests' ? 'active' : ''}`}
-          onClick={() => setActiveTab('requests')}
+          className={`tab-button ${activeTab === "requests" ? "active" : ""}`}
+          onClick={() => setActiveTab("requests")}
         >
           📬 Requests ({pendingRequests.length})
         </button>
@@ -152,26 +155,33 @@ function FriendsPanel() {
       <div className="friends-content">
         {loading ? (
           <p className="loading-text">Loading friends...</p>
-        ) : activeTab === 'friends' ? (
+        ) : activeTab === "friends" ? (
           <div className="friends-list">
             {friends.length === 0 ? (
-              <p className="empty-state">No friends yet. Search and add some!</p>
+              <p className="empty-state">
+                No friends yet. Search and add some!
+              </p>
             ) : (
               friends.map((friend) => {
                 const friendData = userDetails[friend.friendId];
                 return (
                   <div key={friend.id} className="friend-card">
                     <div className="friend-avatar">
-                      {friendData?.displayName?.charAt(0).toUpperCase() || 'U'}
+                      {friendData?.displayName?.charAt(0).toUpperCase() || "U"}
                     </div>
                     <div className="friend-info">
-                      <p className="friend-name">{friendData?.displayName || 'Unknown'}</p>
+                      <p className="friend-name">
+                        {friendData?.displayName || "Unknown"}
+                      </p>
                       <p className="friend-email">{friendData?.email}</p>
                     </div>
                     <button
                       className="remove-friend-btn"
                       onClick={() =>
-                        handleRemoveFriend(friend.friendId, friendData?.displayName)
+                        handleRemoveFriend(
+                          friend.friendId,
+                          friendData?.displayName,
+                        )
                       }
                     >
                       ✕
@@ -191,16 +201,21 @@ function FriendsPanel() {
                 return (
                   <div key={request.id} className="request-card">
                     <div className="request-avatar">
-                      {requesterData?.displayName?.charAt(0).toUpperCase() || 'U'}
+                      {requesterData?.displayName?.charAt(0).toUpperCase() ||
+                        "U"}
                     </div>
                     <div className="request-info">
-                      <p className="request-name">{requesterData?.displayName || 'Unknown'}</p>
+                      <p className="request-name">
+                        {requesterData?.displayName || "Unknown"}
+                      </p>
                       <p className="request-email">{requesterData?.email}</p>
                     </div>
                     <div className="request-buttons">
                       <button
                         className="accept-btn"
-                        onClick={() => handleAcceptRequest(request.id, request.fromUserId)}
+                        onClick={() =>
+                          handleAcceptRequest(request.id, request.fromUserId)
+                        }
                       >
                         ✓
                       </button>

@@ -181,6 +181,43 @@
   box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
 }
 
+.files-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.files-section-header h3 {
+  margin: 0;
+}
+
+.manage-files-button {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 25px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 0.95rem;
+}
+
+.manage-files-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.access-restricted {
+  padding: 40px;
+  text-align: center;
+  background: #fef9c3;
+  border: 1px solid #fef3c7;
+  border-radius: 12px;
+  color: #92400e;
+}
+
 .members-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -194,7 +231,9 @@
   padding: 20px;
   background: #f8f9fa;
   border-radius: 15px;
-  transition: transform 0.3s, box-shadow 0.3s;
+  transition:
+    transform 0.3s,
+    box-shadow 0.3s;
 }
 
 .member-card:hover {
@@ -412,7 +451,9 @@
   border-radius: 22px;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
 }
 
 .edit-group-button {

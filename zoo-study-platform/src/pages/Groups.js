@@ -74,7 +74,7 @@ function Groups() {
         (group) =>
           group.name.toLowerCase().includes(query) ||
           group.description.toLowerCase().includes(query) ||
-          group.subject.toLowerCase().includes(query)
+          group.subject.toLowerCase().includes(query),
       );
     }
 
@@ -104,7 +104,7 @@ function Groups() {
     const result = await createGroup(
       { name: groupName, subject, description },
       user.uid,
-      user.displayName || "Anonymous"
+      user.displayName || "Anonymous",
     );
 
     if (result.success) {
@@ -124,7 +124,7 @@ function Groups() {
     const result = await joinGroup(
       groupId,
       user.uid,
-      user.displayName || "Anonymous"
+      user.displayName || "Anonymous",
     );
 
     if (result.success) {
@@ -178,9 +178,7 @@ function Groups() {
             </div>
           </div>
           {message && (
-            <div className={`inline-message ${messageType}`}>
-              {message}
-            </div>
+            <div className={`inline-message ${messageType}`}>{message}</div>
           )}
 
           {showSearch && (

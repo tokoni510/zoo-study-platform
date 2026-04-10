@@ -61,7 +61,7 @@ export const getUserGroups = async (userId) => {
   try {
     const q = query(
       collection(db, "groups"),
-      where("members", "array-contains", userId)
+      where("members", "array-contains", userId),
     );
 
     const querySnapshot = await getDocs(q);
@@ -145,7 +145,10 @@ export const leaveGroup = async (groupId, userId) => {
     await updateDoc(groupRef, {
       members: updatedMembers,
       memberNames: updatedNames,
-      memberCount: Math.max((groupData.memberCount || groupData.members.length) - 1, 0),
+      memberCount: Math.max(
+        (groupData.memberCount || groupData.members.length) - 1,
+        0,
+      ),
     });
 
     return { success: true };

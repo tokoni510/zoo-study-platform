@@ -9,8 +9,9 @@ import {
 import { auth } from "../firebase";
 import Header from "../components/Header";
 import Sidebar from "../components/Sidebar";
-import ChatBox from '../components/ChatBox';
-import InviteFriendsModal from '../components/InviteFriendsModal';
+import ChatBox from "../components/ChatBox";
+import FileManagement from "../components/FileManagement";
+import InviteFriendsModal from "../components/InviteFriendsModal";
 import "./GroupDetail.css";
 
 function GroupDetail() {
@@ -97,7 +98,9 @@ function GroupDetail() {
   const handleDeleteGroup = async () => {
     if (confirmAction !== "delete") {
       setConfirmAction("delete");
-      setMessage("Click delete again to confirm removing this group permanently.");
+      setMessage(
+        "Click delete again to confirm removing this group permanently.",
+      );
       setMessageType("warning");
       return;
     }
@@ -188,18 +191,14 @@ function GroupDetail() {
           </button>
 
           {message && (
-            <div className={`group-message ${messageType}`}>
-              {message}
-            </div>
+            <div className={`group-message ${messageType}`}>{message}</div>
           )}
 
           <div className="group-header-card">
             <div className="group-header-info">
               <h1>{group.name}</h1>
               <span className="subject-badge">{group.subject}</span>
-              {group.private && (
-                <span className="private-badge">Private</span>
-              )}
+              {group.private && <span className="private-badge">Private</span>}
             </div>
             <p className="group-description-full">{group.description}</p>
             <div className="group-meta">
@@ -226,7 +225,9 @@ function GroupDetail() {
                     onClick={handleDeleteGroup}
                     disabled={actionLoading}
                   >
-                    {confirmAction === 'delete' ? 'Confirm Delete' : '🗑️ Delete Group'}
+                    {confirmAction === "delete"
+                      ? "Confirm Delete"
+                      : "🗑️ Delete Group"}
                   </button>
                 </>
               )}
@@ -236,7 +237,9 @@ function GroupDetail() {
                   onClick={handleLeaveGroup}
                   disabled={actionLoading}
                 >
-                  {confirmAction === 'leave' ? 'Confirm Leave' : '🚪 Leave Group'}
+                  {confirmAction === "leave"
+                    ? "Confirm Leave"
+                    : "🚪 Leave Group"}
                 </button>
               )}
             </div>
@@ -309,14 +312,14 @@ function GroupDetail() {
 
             {activeTab === "files" && (
               <div className="files-section">
-                <div className="coming-soon-box">
-                  <h3>📁 File Sharing</h3>
-                  <p>File sharing coming soon!</p>
-                  <p className="feature-description">
-                    Upload and share study materials, notes, presentations, and
-                    documents with your group.
-                  </p>
-                </div>
+                <h3>📁 File Sharing</h3>
+                {isUserMember() ? (
+                  <FileManagement groupId={groupId} groupName={group?.name} />
+                ) : (
+                  <div className="access-restricted">
+                    <p>Join the group to access files.</p>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -331,14 +334,8 @@ function GroupDetail() {
       />
 
       {editModalOpen && (
-        <div
-          className="modal-overlay"
-          onClick={() => setEditModalOpen(false)}
-        >
-          <div
-            className="modal-content"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="modal-overlay" onClick={() => setEditModalOpen(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>Edit Group Details</h2>
               <button

@@ -1,9 +1,12 @@
-import React, { useState, useEffect } from 'react';
-import { auth } from '../firebase';
-import { subscribeToFriends } from '../services/friends';
-import { getFriendsNotInGroup, inviteUserToGroup } from '../services/groupInvitations';
-import { getUserProfile } from '../services/users';
-import './InviteFriendsModal.css';
+import React, { useState, useEffect } from "react";
+import { auth } from "../firebase";
+import { subscribeToFriends } from "../services/friends";
+import {
+  getFriendsNotInGroup,
+  inviteUserToGroup,
+} from "../services/groupInvitations";
+import { getUserProfile } from "../services/users";
+import "./InviteFriendsModal.css";
 
 function InviteFriendsModal({ isOpen, onClose, groupId, groupName }) {
   const [availableFriends, setAvailableFriends] = useState([]);
@@ -11,8 +14,8 @@ function InviteFriendsModal({ isOpen, onClose, groupId, groupName }) {
   const [selectedFriends, setSelectedFriends] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const [inviting, setInviting] = useState(false);
-  const [message, setMessage] = useState('');
-  const [messageType, setMessageType] = useState('success');
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
   const user = auth.currentUser;
 
   // Subscribe to friends
@@ -57,13 +60,13 @@ function InviteFriendsModal({ isOpen, onClose, groupId, groupName }) {
 
   const handleInviteFriends = async () => {
     if (selectedFriends.size === 0) {
-      setMessage('Please select at least one friend');
-      setMessageType('error');
+      setMessage("Please select at least one friend");
+      setMessageType("error");
       return;
     }
 
     setInviting(true);
-    setMessage('');
+    setMessage("");
 
     let successCount = 0;
     for (const friendId of selectedFriends) {
@@ -71,7 +74,7 @@ function InviteFriendsModal({ isOpen, onClose, groupId, groupName }) {
       const result = await inviteUserToGroup(
         groupId,
         friendId,
-        friendData?.displayName || 'Unknown'
+        friendData?.displayName || "Unknown",
       );
 
       if (result.success) {
@@ -82,23 +85,25 @@ function InviteFriendsModal({ isOpen, onClose, groupId, groupName }) {
     setInviting(false);
 
     if (successCount === selectedFriends.size) {
-      setMessage(`Successfully invited ${successCount} friend(s) to ${groupName}`);
-      setMessageType('success');
+      setMessage(
+        `Successfully invited ${successCount} friend(s) to ${groupName}`,
+      );
+      setMessageType("success");
       setSelectedFriends(new Set());
       onClose();
     } else {
       setMessage(
-        `Invited ${successCount} out of ${selectedFriends.size} friends. Some may already be members.`
+        `Invited ${successCount} out of ${selectedFriends.size} friends. Some may already be members.`,
       );
-      setMessageType('warning');
+      setMessageType("warning");
       setSelectedFriends(new Set());
     }
   };
 
   useEffect(() => {
     if (!isOpen) {
-      setMessage('');
-      setMessageType('success');
+      setMessage("");
+      setMessageType("success");
       setSelectedFriends(new Set());
     }
   }, [isOpen]);
@@ -110,12 +115,12 @@ function InviteFriendsModal({ isOpen, onClose, groupId, groupName }) {
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>Invite Friends to "{groupName}"</h2>
-          <button className="close-button" onClick={onClose}>✕</button>
+          <button className="close-button" onClick={onClose}>
+            ✕
+          </button>
         </div>
         {message && (
-          <div className={`inline-message ${messageType}`}>
-            {message}
-          </div>
+          <div className={`inline-message ${messageType}`}>{message}</div>
         )}
 
         <div className="friends-invite-list">
@@ -133,7 +138,7 @@ function InviteFriendsModal({ isOpen, onClose, groupId, groupName }) {
               return (
                 <div
                   key={friend.id}
-                  className={`invite-friend-item ${isSelected ? 'selected' : ''}`}
+                  className={`invite-friend-item ${isSelected ? "selected" : ""}`}
                   onClick={() => handleToggleFriend(friend.friendId)}
                 >
                   <input
@@ -143,7 +148,7 @@ function InviteFriendsModal({ isOpen, onClose, groupId, groupName }) {
                     className="friend-checkbox"
                   />
                   <div className="friend-avatar">
-                    {friendData?.displayName?.charAt(0).toUpperCase() || 'U'}
+                    {friendData?.displayName?.charAt(0).toUpperCase() || "U"}
                   </div>
                   <div className="friend-info">
                     <p className="friend-name">{friendData?.displayName}</p>
@@ -162,9 +167,13 @@ function InviteFriendsModal({ isOpen, onClose, groupId, groupName }) {
           <button
             className="invite-button"
             onClick={handleInviteFriends}
-            disabled={selectedFriends.size === 0 || inviting || availableFriends.length === 0}
+            disabled={
+              selectedFriends.size === 0 ||
+              inviting ||
+              availableFriends.length === 0
+            }
           >
-            {inviting ? 'Inviting...' : `Invite (${selectedFriends.size})`}
+            {inviting ? "Inviting..." : `Invite (${selectedFriends.size})`}
           </button>
         </div>
       </div>

@@ -1,7 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth } from "../firebase";
-import { updateUserCredentials, uploadProfilePhoto, deleteProfilePhoto, getUserProfile } from "../services/profile";
+import {
+  updateUserCredentials,
+  uploadProfilePhoto,
+  deleteProfilePhoto,
+  getUserProfile,
+} from "../services/profile";
 import { getUserGroups } from "../services/groups";
 import Header from "../components/Header";
 import Sidebar from "../components/Sidebar";
@@ -12,12 +17,16 @@ function Profile() {
   const [currentUser, setCurrentUser] = useState(auth.currentUser);
 
   const [isEditing, setIsEditing] = useState(false);
-  const [displayName, setDisplayName] = useState(currentUser?.displayName || "");
+  const [displayName, setDisplayName] = useState(
+    currentUser?.displayName || "",
+  );
   const [newName, setNewName] = useState(currentUser?.displayName || "");
   const [newEmail, setNewEmail] = useState(currentUser?.email || "");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [profilePhoto, setProfilePhoto] = useState(currentUser?.photoURL || null);
+  const [profilePhoto, setProfilePhoto] = useState(
+    currentUser?.photoURL || null,
+  );
   const [photoFile, setPhotoFile] = useState(null);
   const [userGroups, setUserGroups] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -73,7 +82,10 @@ function Profile() {
       // Handle photo upload first if there's a new photo
       let photoURL = profilePhoto;
       if (photoFile && currentUser) {
-        const uploadResult = await uploadProfilePhoto(currentUser.uid, photoFile);
+        const uploadResult = await uploadProfilePhoto(
+          currentUser.uid,
+          photoFile,
+        );
         if (!uploadResult.success) {
           setError(uploadResult.error);
           setSaving(false);
@@ -235,7 +247,7 @@ function Profile() {
                 <h3>
                   {userGroups.reduce(
                     (sum, group) => sum + (group.memberCount || 0),
-                    0
+                    0,
                   )}
                 </h3>
                 <p>Total Connections</p>
@@ -246,7 +258,10 @@ function Profile() {
               <div className="stat-icon">⭐</div>
               <div className="stat-info">
                 <h3>
-                  {userGroups.filter((g) => g.createdBy === currentUser?.uid).length}
+                  {
+                    userGroups.filter((g) => g.createdBy === currentUser?.uid)
+                      .length
+                  }
                 </h3>
                 <p>Groups Created</p>
               </div>
@@ -300,20 +315,24 @@ function Profile() {
               <div className="info-item">
                 <label>Member Since</label>
                 <p>
-                  {new Date(currentUser?.metadata?.creationTime).toLocaleDateString()}
+                  {new Date(
+                    currentUser?.metadata?.creationTime,
+                  ).toLocaleDateString()}
                 </p>
               </div>
               <div className="info-item">
                 <label>Last Sign In</label>
                 <p>
                   {new Date(
-                    currentUser?.metadata?.lastSignInTime
+                    currentUser?.metadata?.lastSignInTime,
                   ).toLocaleDateString()}
                 </p>
               </div>
               <div className="info-item">
                 <label>User ID</label>
-                <p className="user-id">{currentUser?.uid?.substring(0, 20)}...</p>
+                <p className="user-id">
+                  {currentUser?.uid?.substring(0, 20)}...
+                </p>
               </div>
             </div>
           </div>
@@ -326,10 +345,7 @@ function Profile() {
               >
                 <div className="modal-header">
                   <h2>Edit Profile</h2>
-                  <button
-                    className="close-button"
-                    onClick={handleCancelEdit}
-                  >
+                  <button className="close-button" onClick={handleCancelEdit}>
                     ×
                   </button>
                 </div>
