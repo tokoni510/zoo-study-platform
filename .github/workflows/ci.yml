@@ -46,3 +46,14 @@ jobs:
         env:
           CI: false
           REACT_APP_SENTRY_DSN: ${{ secrets.REACT_APP_SENTRY_DSN }}
+
+      - name: Deploy to Firebase Hosting
+        # Only deploy on push to main (not on pull requests)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ZOO_STUDY_PLATFORM }}
+          channelId: live
+          projectId: zoo-study-platform
+          entryPoint: zoo-study-platform
