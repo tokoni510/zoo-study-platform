@@ -14,6 +14,11 @@ import {
 import { db } from "../firebase";
 import { getFriendlyError } from "../utils/firebaseError";
 import { withRetry } from "../utils/retry";
+import {
+  trackGroupCreated,
+  trackGroupJoined,
+  trackGroupLeft,
+} from "../utils/analytics";
 
 export const createGroup = async (groupData, userId, userName) => {
   try {
@@ -31,6 +36,7 @@ export const createGroup = async (groupData, userId, userName) => {
         private: false,
       })
     );
+    trackGroupCreated(groupRef.id);
     return { success: true, groupId: groupRef.id };
   } catch (error) {
     return { success: false, error: getFriendlyError(error) };
@@ -85,6 +91,7 @@ export const joinGroup = async (groupId, userId, userName) => {
       })
     );
 
+    trackGroupJoined(groupId);
     return { success: true };
   } catch (error) {
     return { success: false, error: getFriendlyError(error) };
@@ -124,6 +131,7 @@ export const leaveGroup = async (groupId, userId) => {
       })
     );
 
+    trackGroupLeft(groupId);
     return { success: true };
   } catch (error) {
     return { success: false, error: getFriendlyError(error) };

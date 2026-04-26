@@ -5,6 +5,7 @@ import {
   collection, addDoc, getDocs, query, where, deleteDoc, serverTimestamp,
 } from "firebase/firestore";
 import { db } from "../firebase";
+import { trackFileUploaded, trackFileDownloaded, trackFileRated } from "../utils/analytics";
 
 const ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.gif', '.txt'];
 const ALLOWED_MIME_TYPES = [
@@ -99,6 +100,7 @@ export const uploadGroupFile = async (groupId, folderName, file, uploaderId, upl
       uploadedAt: serverTimestamp(),
     });
 
+    trackFileUploaded(groupId, file.type);
     return { success: true, fileName: file.name };
   } catch (error) {
     return { success: false, error: error.message };
@@ -185,6 +187,7 @@ export const downloadGroupFile = async (groupId, folderName, fileName) => {
     link.click();
     document.body.removeChild(link);
 
+    trackFileDownloaded(groupId);
     return { success: true };
   } catch (error) {
     return { success: false, error: error.message };
@@ -307,6 +310,7 @@ export const rateFile = async (groupId, metaId, userId, vote) => {
     else voters[userId] = newVote;
 
     await updateDoc(metaRef, { upvotes, downvotes, voters });
+    trackFileRated(groupId, newVote || "removed");
     return { success: true, upvotes, downvotes, userVote: newVote };
   } catch (error) {
     return { success: false, error: error.message };

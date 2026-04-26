@@ -9,6 +9,7 @@ import {
 import { db } from '../firebase';
 import { getFriendlyError } from '../utils/firebaseError';
 import { withRetry } from '../utils/retry';
+import { trackMessageSent } from '../utils/analytics';
 
 export const sendMessage = async (groupId, userId, userName, text) => {
   try {
@@ -26,6 +27,7 @@ export const sendMessage = async (groupId, userId, userName, text) => {
       })
     );
 
+    trackMessageSent(groupId);
     return { success: true };
   } catch (error) {
     return { success: false, error: getFriendlyError(error) };

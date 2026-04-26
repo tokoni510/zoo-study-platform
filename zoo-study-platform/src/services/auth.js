@@ -7,6 +7,7 @@ import {
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 import { getFriendlyError } from '../utils/firebaseError';
+import { trackLogin, trackSignUp } from '../utils/analytics';
 
 export const signUp = async (email, password, displayName) => {
   try {
@@ -21,6 +22,7 @@ export const signUp = async (email, password, displayName) => {
       updatedAt: serverTimestamp(),
     });
 
+    trackSignUp();
     return { success: true, user: userCredential.user };
   } catch (error) {
     return { success: false, error: getFriendlyError(error) };
@@ -30,6 +32,7 @@ export const signUp = async (email, password, displayName) => {
 export const logIn = async (email, password) => {
   try {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    trackLogin();
     return { success: true, user: userCredential.user };
   } catch (error) {
     return { success: false, error: getFriendlyError(error) };

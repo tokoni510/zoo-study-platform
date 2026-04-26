@@ -2,6 +2,7 @@ import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore, enableIndexedDbPersistence } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
+import { getAnalytics } from "firebase/analytics";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCFf5bR63ZNvmaPksT7iVYkjxZnC7KFv6I",
@@ -17,6 +18,13 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
+
+// Analytics initialises only when measurementId is present in Firebase console config
+let analytics = null;
+try {
+  analytics = getAnalytics(app);
+} catch (_) {}
+export { analytics };
 
 // Enable offline persistence so the app continues to work on poor connections.
 // Silently handles the two expected failure cases.
