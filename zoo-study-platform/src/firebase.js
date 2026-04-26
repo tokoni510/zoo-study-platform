@@ -1,13 +1,8 @@
-// Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, enableIndexedDbPersistence } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
 const firebaseConfig = {
   apiKey: "AIzaSyCFf5bR63ZNvmaPksT7iVYkjxZnC7KFv6I",
   authDomain: "zoo-study-platform.firebaseapp.com",
@@ -17,12 +12,22 @@ const firebaseConfig = {
   appId: "1:769083871530:web:b53b9e0655e789d6250e53",
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
-// Initialize Firebase services
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
+
+// Enable offline persistence so the app continues to work on poor connections.
+// Silently handles the two expected failure cases.
+enableIndexedDbPersistence(db).catch((err) => {
+  if (err.code === 'failed-precondition') {
+    // Multiple tabs open — persistence only works in one tab at a time
+    console.warn('Firestore offline persistence disabled: multiple tabs open.');
+  } else if (err.code === 'unimplemented') {
+    // Browser does not support IndexedDB
+    console.warn('Firestore offline persistence not supported in this browser.');
+  }
+});
 
 export default app;

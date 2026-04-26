@@ -12,26 +12,26 @@ import Groups from "./pages/Groups";
 import GroupDetail from "./pages/GroupDetail";
 import Profile from "./pages/Profile";
 import Friends from "./pages/Friends";
+import ErrorBoundary from "./components/ErrorBoundary";
+import NetworkStatus from "./components/NetworkStatus";
 
 function App() {
   return (
-    <Router>
-      <Routes>
-        {/* Default route - redirect to login */}
-        <Route path="/" element={<Navigate to="/login" />} />
-
-        {/* Auth routes */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-
-        {/* Protected routes */}
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/groups" element={<Groups />} />
-        <Route path="/groups/:groupId" element={<GroupDetail />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/friends" element={<Friends />} />
-      </Routes>
-    </Router>
+    <ErrorBoundary>
+      <Router>
+        <NetworkStatus />
+        <Routes>
+          <Route path="/" element={<Navigate to="/login" />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/dashboard" element={<ErrorBoundary><Dashboard /></ErrorBoundary>} />
+          <Route path="/groups" element={<ErrorBoundary><Groups /></ErrorBoundary>} />
+          <Route path="/groups/:groupId" element={<ErrorBoundary><GroupDetail /></ErrorBoundary>} />
+          <Route path="/profile" element={<ErrorBoundary><Profile /></ErrorBoundary>} />
+          <Route path="/friends" element={<ErrorBoundary><Friends /></ErrorBoundary>} />
+        </Routes>
+      </Router>
+    </ErrorBoundary>
   );
 }
 

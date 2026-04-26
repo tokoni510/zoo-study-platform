@@ -8,6 +8,13 @@ function Sidebar() {
 
   const menuItems = [
     {
+      id: "dashboard",
+      icon: "🏠",
+      label: "Dashboard",
+      path: "/dashboard",
+      available: true,
+    },
+    {
       id: "groups",
       icon: "📚",
       label: "Study Groups",
@@ -15,32 +22,16 @@ function Sidebar() {
       available: true,
     },
     {
-      id: "chat",
-      icon: "💬",
-      label: "Chat",
-      path: "/chat",
-      available: false,
-    },
-    {
-      id: "notes",
-      icon: "📝",
-      label: "Notes",
-      path: "/notes",
-      available: false,
-    },
-    {
-      id: "tasks",
-      icon: "✅",
-      label: "Tasks",
-      path: "/tasks",
-      available: false,
+      id: "friends",
+      icon: "👥",
+      label: "Friends",
+      path: "/friends",
+      available: true,
     },
   ];
 
   const handleNavigation = (item) => {
-    if (item.available) {
-      navigate(item.path);
-    }
+    navigate(item.path);
   };
 
   const isActive = (path) => {
@@ -56,14 +47,11 @@ function Sidebar() {
         {menuItems.map((item) => (
           <div
             key={item.id}
-            className={`sidebar-item ${isActive(item.path) ? "active" : ""} ${
-              !item.available ? "disabled" : ""
-            }`}
+            className={`sidebar-item ${isActive(item.path) ? "active" : ""}`}
             onClick={() => handleNavigation(item)}
           >
             <span className="sidebar-icon">{item.icon}</span>
             <span className="sidebar-label">{item.label}</span>
-            {!item.available && <span className="coming-soon-tag">Soon</span>}
           </div>
         ))}
       </nav>

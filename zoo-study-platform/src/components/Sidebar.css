@@ -53,10 +53,6 @@
   padding-left: 16px;
 }
 
-.sidebar-item.disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
 
 .sidebar-icon {
   font-size: 1.5rem;
@@ -70,15 +66,6 @@
   flex: 1;
 }
 
-.coming-soon-tag {
-  background: #ffc107;
-  color: #856404;
-  padding: 2px 8px;
-  border-radius: 10px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-}
 
 /* Responsive */
 @media (max-width: 768px) {

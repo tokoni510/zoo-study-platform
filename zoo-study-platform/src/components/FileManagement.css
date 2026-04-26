@@ -192,6 +192,36 @@
   flex-shrink: 0;
 }
 
+.rate-btn {
+  padding: 4px 8px;
+  border: 1px solid #e5e7eb;
+  background: white;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #6b7280;
+  transition: all 0.2s;
+  min-width: 32px;
+}
+
+.rate-btn:hover {
+  border-color: #d1d5db;
+  background: #f9fafb;
+}
+
+.rate-btn.upvote.active {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.rate-btn.downvote.active {
+  background: #fff1f2;
+  border-color: #fda4af;
+  color: #be123c;
+}
+
 .download-file-btn {
   padding: 6px 10px;
   border: none;
@@ -264,6 +294,124 @@
   font-size: 0.9rem;
   font-weight: 500;
   word-break: break-word;
+}
+
+.file-name-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.file-meta {
+  font-size: 0.78rem;
+  color: #9ca3af;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Selected file preview box */
+.file-preview-box {
+  background: #f0f4ff;
+  border: 1px solid #667eea;
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.file-preview-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.file-preview-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.file-preview-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.file-preview-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #333;
+  word-break: break-word;
+}
+
+.file-preview-size {
+  font-size: 0.8rem;
+  color: #667eea;
+  margin-top: 2px;
+}
+
+.file-preview-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.upload-confirm-btn {
+  flex: 1;
+  padding: 8px 14px;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.upload-confirm-btn:hover:not(:disabled) {
+  background: #764ba2;
+  transform: translateY(-1px);
+}
+
+.cancel-file-btn {
+  padding: 8px 14px;
+  background: #e5e7eb;
+  color: #555;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.cancel-file-btn:hover {
+  background: #d1d5db;
+}
+
+/* Upload progress bar */
+.progress-bar-container {
+  width: 100%;
+  height: 6px;
+  background: #dbeafe;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  border-radius: 3px;
+  transition: width 0.15s ease;
+}
+
+.upload-progress-label {
+  font-size: 0.8rem;
+  color: #667eea;
+  font-weight: 600;
+  text-align: right;
 }
 
 .empty-state {

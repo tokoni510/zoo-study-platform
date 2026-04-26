@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { auth } from '../firebase';
 import {
   getGroupFolders,
   getGroupFolderFiles,
@@ -7,20 +8,29 @@ import {
   createGroupFolder,
   deleteGroupFolder,
   downloadGroupFile,
+  validateFile,
+  formatFileSize,
+  getFileTypeIcon,
+  rateFile,
 } from '../services/groupFiles';
 import './FileManagement.css';
 
-function FileManagement({ groupId, groupName }) {
+function FileManagement({ groupId }) {
   const [folders, setFolders] = useState([]);
   const [selectedFolder, setSelectedFolder] = useState(null);
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [selectedFile, setSelectedFile] = useState(null);
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState('success');
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(null);
+
+  const fileInputRef = useRef(null);
+  const currentUser = auth.currentUser;
 
   useEffect(() => {
     loadFolders();
@@ -47,9 +57,7 @@ function FileManagement({ groupId, groupName }) {
     setMessage('');
     const result = await getGroupFolderFiles(groupId, folderName);
     if (result.success) {
-      // Filter out placeholder files
-      const fileList = result.files.filter(f => f.name !== '.placeholder');
-      setFiles(fileList);
+      setFiles(result.files);
       setSelectedFolder(folderName);
     } else {
       setMessage(result.error || 'Failed to load files');
@@ -58,29 +66,56 @@ function FileManagement({ groupId, groupName }) {
     setLoading(false);
   };
 
-  const handleUploadFile = async (e) => {
+  const handleFileSelect = (e) => {
     const file = e.target.files?.[0];
-    if (!file || !selectedFolder) {
-      setMessage('Please select a file and folder');
+    if (!file) return;
+
+    const validation = validateFile(file);
+    if (!validation.valid) {
+      setMessage(validation.error);
       setMessageType('error');
+      e.target.value = '';
       return;
     }
 
-    setUploading(true);
+    setSelectedFile(file);
     setMessage('');
-    const result = await uploadGroupFile(groupId, selectedFolder, file);
+  };
+
+  const handleCancelFileSelect = () => {
+    setSelectedFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    setMessage('');
+  };
+
+  const handleUploadFile = async () => {
+    if (!selectedFile || !selectedFolder) return;
+
+    setUploading(true);
+    setUploadProgress(0);
+    setMessage('');
+
+    const result = await uploadGroupFile(
+      groupId,
+      selectedFolder,
+      selectedFile,
+      currentUser?.uid,
+      currentUser?.displayName || 'Unknown',
+      (pct) => setUploadProgress(pct),
+    );
 
     if (result.success) {
-      setMessage(`✓ File "${result.fileName}" uploaded successfully`);
+      setMessage(`✓ "${result.fileName}" uploaded successfully`);
       setMessageType('success');
-      // Reload files in the current folder
+      setSelectedFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
       await loadFilesInFolder(selectedFolder);
     } else {
       setMessage(result.error || 'Failed to upload file');
       setMessageType('error');
     }
     setUploading(false);
-    e.target.value = ''; // Reset file input
+    setUploadProgress(0);
   };
 
   const handleCreateFolder = async () => {
@@ -92,7 +127,7 @@ function FileManagement({ groupId, groupName }) {
 
     setLoading(true);
     setMessage('');
-    const result = await createGroupFolder(groupId, newFolderName);
+    const result = await createGroupFolder(groupId, newFolderName.trim());
 
     if (result.success) {
       setMessage(`✓ Folder "${newFolderName}" created`);
@@ -107,10 +142,16 @@ function FileManagement({ groupId, groupName }) {
     setLoading(false);
   };
 
-  const handleDeleteFile = async (folderName, fileName) => {
-    if (confirmDelete !== `file-${fileName}`) {
-      setConfirmDelete(`file-${fileName}`);
-      setMessage(`Click delete again to confirm removing "${fileName}"`);
+  const handleDeleteFile = async (folderName, file) => {
+    if (file.uploaderId && currentUser?.uid !== file.uploaderId) {
+      setMessage('You can only delete files you uploaded');
+      setMessageType('error');
+      return;
+    }
+
+    if (confirmDelete !== `file-${file.name}`) {
+      setConfirmDelete(`file-${file.name}`);
+      setMessage(`Click delete again to confirm removing "${file.name}"`);
       setMessageType('warning');
       return;
     }
@@ -118,10 +159,10 @@ function FileManagement({ groupId, groupName }) {
     setConfirmDelete(null);
     setLoading(true);
     setMessage('');
-    const result = await deleteGroupFile(groupId, folderName, fileName);
+    const result = await deleteGroupFile(groupId, folderName, file.name);
 
     if (result.success) {
-      setMessage(`✓ File deleted`);
+      setMessage('✓ File deleted');
       setMessageType('success');
       await loadFilesInFolder(folderName);
     } else {
@@ -157,6 +198,20 @@ function FileManagement({ groupId, groupName }) {
     setLoading(false);
   };
 
+  const handleRateFile = async (file, vote) => {
+    if (!file.metaId) return;
+    const result = await rateFile(groupId, file.metaId, currentUser?.uid, vote);
+    if (result.success) {
+      setFiles((prev) =>
+        prev.map((f) =>
+          f.metaId === file.metaId
+            ? { ...f, upvotes: result.upvotes, downvotes: result.downvotes, voters: { ...f.voters, [currentUser?.uid]: result.userVote } }
+            : f,
+        ),
+      );
+    }
+  };
+
   const handleDownloadFile = async (folderName, fileName) => {
     setLoading(true);
     setMessage('');
@@ -170,6 +225,11 @@ function FileManagement({ groupId, groupName }) {
       setMessageType('error');
     }
     setLoading(false);
+  };
+
+  const formatDate = (date) => {
+    if (!date) return '';
+    return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   };
 
   return (
@@ -201,6 +261,7 @@ function FileManagement({ groupId, groupName }) {
                 value={newFolderName}
                 onChange={(e) => setNewFolderName(e.target.value)}
                 className="folder-input"
+                onKeyDown={(e) => e.key === 'Enter' && handleCreateFolder()}
               />
               <div className="form-buttons">
                 <button
@@ -254,45 +315,113 @@ function FileManagement({ groupId, groupName }) {
             <>
               <div className="panel-header">
                 <h3>{selectedFolder}</h3>
-                <label className="upload-btn">
-                  ⬆️ Upload File
-                  <input
-                    type="file"
-                    onChange={handleUploadFile}
-                    disabled={uploading}
-                    style={{ display: 'none' }}
-                  />
+                <label className="upload-btn" onClick={() => fileInputRef.current?.click()}>
+                  ⬆️ Choose File
                 </label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.txt"
+                  onChange={handleFileSelect}
+                  style={{ display: 'none' }}
+                />
               </div>
+
+              {/* Selected file preview */}
+              {selectedFile && (
+                <div className="file-preview-box">
+                  <div className="file-preview-info">
+                    <span className="file-preview-icon">{getFileTypeIcon(selectedFile.name)}</span>
+                    <div className="file-preview-details">
+                      <div className="file-preview-name">{selectedFile.name}</div>
+                      <div className="file-preview-size">{formatFileSize(selectedFile.size)}</div>
+                    </div>
+                  </div>
+                  {uploading && (
+                    <div className="progress-bar-container">
+                      <div className="progress-bar" style={{ width: `${uploadProgress}%` }} />
+                    </div>
+                  )}
+                  {!uploading && (
+                    <div className="file-preview-actions">
+                      <button
+                        className="upload-confirm-btn"
+                        onClick={handleUploadFile}
+                      >
+                        ⬆️ Upload
+                      </button>
+                      <button
+                        className="cancel-file-btn"
+                        onClick={handleCancelFileSelect}
+                      >
+                        ✕ Cancel
+                      </button>
+                    </div>
+                  )}
+                  {uploading && (
+                    <div className="upload-progress-label">{uploadProgress}%</div>
+                  )}
+                </div>
+              )}
 
               <div className="files-list">
                 {loading && <p className="loading">Loading files...</p>}
                 {files.length === 0 && !loading && <p className="empty">No files in this folder</p>}
 
-                {files.map((file) => (
-                  <div key={file.name} className="file-item">
-                    <div className="file-info">
-                      <span className="file-icon">📄</span>
-                      <span className="file-name">{file.name}</span>
+                {files.map((file) => {
+                  const isOwner = !file.uploaderId || currentUser?.uid === file.uploaderId;
+                  return (
+                    <div key={file.name} className="file-item">
+                      <div className="file-info">
+                        <span className="file-icon">{getFileTypeIcon(file.name)}</span>
+                        <div className="file-name-block">
+                          <span className="file-name">{file.name}</span>
+                          <span className="file-meta">
+                            {file.size > 0 && <span>{formatFileSize(file.size)}</span>}
+                            {file.uploaderName && <span> · {file.uploaderName}</span>}
+                            {file.uploadedAt && <span> · {formatDate(file.uploadedAt)}</span>}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="file-actions">
+                        {file.metaId && (
+                          <>
+                            <button
+                              className={`rate-btn upvote ${file.voters?.[currentUser?.uid] === 'up' ? 'active' : ''}`}
+                              onClick={() => handleRateFile(file, 'up')}
+                              title="Helpful"
+                            >
+                              👍 {file.upvotes > 0 ? file.upvotes : ''}
+                            </button>
+                            <button
+                              className={`rate-btn downvote ${file.voters?.[currentUser?.uid] === 'down' ? 'active' : ''}`}
+                              onClick={() => handleRateFile(file, 'down')}
+                              title="Not helpful"
+                            >
+                              👎 {file.downvotes > 0 ? file.downvotes : ''}
+                            </button>
+                          </>
+                        )}
+                        <button
+                          className="download-file-btn"
+                          onClick={() => handleDownloadFile(selectedFolder, file.name)}
+                          title="Download file"
+                        >
+                          ⬇️
+                        </button>
+                        {isOwner && (
+                          <button
+                            className="delete-file-btn"
+                            onClick={() => handleDeleteFile(selectedFolder, file)}
+                            title="Delete file"
+                          >
+                            🗑️
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    <div className="file-actions">
-                      <button
-                        className="download-file-btn"
-                        onClick={() => handleDownloadFile(selectedFolder, file.name)}
-                        title="Download file"
-                      >
-                        ⬇️
-                      </button>
-                      <button
-                        className="delete-file-btn"
-                        onClick={() => handleDeleteFile(selectedFolder, file.name)}
-                        title="Delete file"
-                      >
-                        🗑️
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </>
           ) : (

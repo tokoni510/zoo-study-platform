@@ -12,6 +12,8 @@ import Sidebar from "../components/Sidebar";
 import ChatBox from "../components/ChatBox";
 import FileManagement from "../components/FileManagement";
 import InviteFriendsModal from "../components/InviteFriendsModal";
+import DeadlineCountdown from "../components/DeadlineCountdown";
+import AvailabilityScheduler from "../components/AvailabilityScheduler";
 import "./GroupDetail.css";
 
 function GroupDetail() {
@@ -245,6 +247,8 @@ function GroupDetail() {
             </div>
           </div>
 
+          <DeadlineCountdown groupId={groupId} isCreator={isGroupCreator()} />
+
           <div className="detail-tabs">
             <button
               className={`detail-tab ${
@@ -300,6 +304,13 @@ function GroupDetail() {
                     </div>
                   ))}
                 </div>
+
+                {isUserMember() && (
+                  <AvailabilityScheduler
+                    groupId={groupId}
+                    memberCount={group.memberCount}
+                  />
+                )}
               </div>
             )}
 
