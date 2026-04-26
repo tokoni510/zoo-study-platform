@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { auth } from "../firebase";
 import { getUserProfile } from "../services/profile";
 import { logOut } from "../services/auth";
+import { useAuth } from "../contexts/AuthContext";
 import "./Header.css";
 
 function Header() {
   const navigate = useNavigate();
-  const user = auth.currentUser;
+  const { user } = useAuth();
   const [profilePhoto, setProfilePhoto] = useState(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
