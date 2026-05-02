@@ -41,7 +41,7 @@ function FriendsPanel() {
           }
         }
       }
-      setUserDetails(details);
+      setUserDetails((prev) => ({ ...prev, ...details }));
       setLoading(false);
     });
 
@@ -58,7 +58,7 @@ function FriendsPanel() {
         setPendingRequests(requests);
 
         // Fetch user details for all requesters
-        const details = { ...userDetails };
+        const details = {};
         for (const request of requests) {
           if (!details[request.fromUserId]) {
             const result = await getUserProfile(request.fromUserId);
@@ -67,7 +67,7 @@ function FriendsPanel() {
             }
           }
         }
-        setUserDetails(details);
+        setUserDetails((prev) => ({ ...prev, ...details }));
       },
     );
 

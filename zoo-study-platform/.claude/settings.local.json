@@ -4,7 +4,26 @@
       "Bash(npm run *)",
       "Bash(node -e \"const p = require\\('./package.json'\\); console.log\\(p.dependencies['firebase']\\)\")",
       "Bash(firebase --version)",
-      "Bash(firebase login *)"
+      "Bash(firebase login *)",
+      "Bash(FILTER_BRANCH_SQUELCH_WARNING=1 git -C \"c:/Users/agama/OneDrive/Desktop/zoo/zoo-study-platform\" filter-branch -f --msg-filter 'sed \"/Co-Authored-By: Claude/d\"')",
+      "PowerShell(Set-Location \"C:\\\\Users\\\\agama\\\\OneDrive\\\\Desktop\\\\zoo\\\\zoo-study-platform\"; $env:FILTER_BRANCH_SQUELCH_WARNING = \"1\"; git filter-branch -f --msg-filter 'sed \"/Co-Authored-By: Claude/d\"')",
+      "Bash(/c/Python314/python \"c:/Users/agama/OneDrive/Desktop/zoo/zoo-study-platform/strip_coauthor.py\")",
+      "Bash(git -C \"c:/Users/agama/OneDrive/Desktop/zoo/zoo-study-platform\" log --oneline)",
+      "Bash(git -C \"c:/Users/agama/OneDrive/Desktop/zoo/zoo-study-platform\" log --all --format=\"%H %s%n%b\")",
+      "Bash(git -C \"c:/Users/agama/OneDrive/Desktop/zoo/zoo-study-platform\" for-each-ref --format='%\\(refname\\)')",
+      "Bash(git -C \"c:/Users/agama/OneDrive/Desktop/zoo/zoo-study-platform\" rev-parse refs/remotes/origin/main)",
+      "Bash(git -C \"c:/Users/agama/OneDrive/Desktop/zoo/zoo-study-platform\" log refs/remotes/origin/main --oneline -5)",
+      "Bash(git -C \"c:/Users/agama/OneDrive/Desktop/zoo/zoo-study-platform\" remote -v)",
+      "Bash(npx react-scripts *)",
+      "Bash(node -e \"const fs = require\\('fs'\\); const text = fs.readFileSync\\('src/components/AvailabilityScheduler.js', 'utf8'\\); const line = text.split\\('\\\\n'\\).find\\(l => l.includes\\(\\\\\"You’re\\\\\"\\) || l.includes\\(\\\\\"You're\\\\\"\\)\\); console.log\\(JSON.stringify\\(line\\)\\);\")",
+      "Bash(sort -t\"|\" -k5 -n)",
+      "Bash(grep -v \"^$\")",
+      "Bash(sort -t\"|\" -k2 -n)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); rows=[\\(f, d[f]['statements']['pct']\\) for f in d if f!='total']; [print\\(f'{p:6.1f}% {f}'\\) for f,p in sorted\\(rows, key=lambda x: x[1]\\)]\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); rows=[\\(f.split\\('zoo-study-platform/'\\)[-1], d[f]['statements']['pct'], d[f]['statements']['total']-d[f]['statements']['covered']\\) for f in d if f!='total']; [print\\(f'{p:6.1f}% miss={m:3d} {f}'\\) for f,p,m in sorted\\(rows, key=lambda x: x[1]\\)]\")",
+      "Bash(node -e ' *)",
+      "Bash(git restore *)",
+      "Bash(xargs '-I{}' sh -c 'hash=$\\(echo \"{}\" | cut -d\" \" -f1\\); msg=$\\(git log -1 --format=\"%B\" $hash\\); echo \"$msg\" | grep -li \"claude\\\\|anthropic\\\\|co-authored\" 2>/dev/null && echo \"FOUND in $hash\"')"
     ]
   }
 }

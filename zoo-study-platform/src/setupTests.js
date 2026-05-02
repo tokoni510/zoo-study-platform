@@ -8,3 +8,8 @@ import '@testing-library/jest-dom';
 const { TextEncoder, TextDecoder } = require('util');
 global.TextEncoder = TextEncoder;
 global.TextDecoder = TextDecoder;
+
+// Silence console.error in tests — correctness is verified through assertions,
+// not console output. This suppresses both React act() boundary warnings and
+// expected service-layer error logs from error-path tests.
+jest.spyOn(console, 'error').mockImplementation(() => {});
